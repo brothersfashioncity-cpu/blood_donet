@@ -1,0 +1,2887 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ব্লাড ডোনেট ফাউন্ডেশন - ম্যানেজমেন্ট সিস্টেম</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-page: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --primary: #dc2626;
+            --primary-dark: #991b1b;
+            --primary-soft: #fef2f2;
+            --primary-border: #fecaca;
+            --success: #059669;
+            --success-soft: #ecfdf5;
+            --warning: #d97706;
+            --warning-soft: #fffbeb;
+            --info: #2563eb;
+            --info-soft: #eff6ff;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.55;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Top Navigation Header */
+        .app-header {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            box-shadow: var(--shadow-sm);
+        }
+        .header-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .brand-wrap { display: flex; align-items: center; gap: 12px; }
+        .brand-logo {
+            width: 44px; height: 44px; border-radius: 12px;
+            background: var(--primary-soft); border: 1.5px solid var(--primary-border);
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; flex-shrink: 0;
+        }
+        .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
+        .brand-title { font-size: 19px; font-weight: 700; color: var(--text-main); line-height: 1.2; }
+        .brand-sub { font-size: 12.5px; color: var(--text-muted); }
+        .header-right-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .sync-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+            background: var(--success-soft); color: var(--success); border: 1px solid #a7f3d0;
+        }
+        .sync-pill.syncing { background: var(--info-soft); color: var(--info); border-color: #bfdbfe; }
+        .sync-pill.offline { background: var(--warning-soft); color: var(--warning); border-color: #fde68a; }
+        .panel-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
+            background: var(--primary-soft); color: var(--primary-dark); border: 1px solid var(--primary-border);
+        }
+
+        /* Notice Banner */
+        .notice-strip {
+            background: linear-gradient(90deg, #991b1b, #dc2626);
+            color: #ffffff; padding: 8px 16px; font-size: 13.5px; text-align: center; font-weight: 500;
+        }
+
+        /* Global Top Banner Card (Shown across all panels) */
+        .global-banner-card {
+            width: 100%;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-md);
+            margin-bottom: 20px;
+            background: var(--bg-surface);
+        }
+        .global-banner-card img {
+            width: 100%;
+            max-height: 280px;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Main Container */
+        .container { max-width: 1240px; width: 100%; margin: 0 auto; padding: 20px 16px 40px; flex: 1; }
+
+        /* Cards & Layout */
+        .card {
+            background: var(--bg-surface); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); padding: 20px;
+            box-shadow: var(--shadow-sm); margin-bottom: 20px;
+        }
+        .section-head {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; flex-wrap: wrap; margin-bottom: 16px;
+        }
+        .section-title { font-size: 18px; font-weight: 700; color: var(--text-main); }
+        .section-desc { font-size: 13.5px; color: var(--text-muted); margin-top: 2px; }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+        @media (max-width: 960px) {
+            .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 680px) {
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+        }
+
+        /* Stat Cards */
+        .stat-card {
+            background: var(--bg-surface); border: 1px solid var(--border);
+            border-radius: var(--radius-md); padding: 16px;
+            display: flex; flex-direction: column; gap: 4px; box-shadow: var(--shadow-sm);
+        }
+        .stat-label { font-size: 13.5px; color: var(--text-muted); font-weight: 600; }
+        .stat-value { font-size: 28px; font-weight: 800; line-height: 1.15; }
+        .stat-sub { font-size: 12px; color: var(--text-light); }
+
+        /* Forms & Inputs */
+        .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        @media (max-width: 600px) { .form-grid-2 { grid-template-columns: 1fr; } }
+        .field { display: flex; flex-direction: column; gap: 5px; }
+        .field label { font-size: 13.5px; font-weight: 600; color: var(--text-main); }
+        .input, .select, .textarea {
+            width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+            border-radius: var(--radius-sm); font-family: inherit; font-size: 14.5px;
+            color: var(--text-main); background: #ffffff;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .input:focus, .select:focus, .textarea:focus {
+            outline: none; border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 10px 16px; border-radius: var(--radius-sm); font-family: inherit;
+            font-size: 14px; font-weight: 600; cursor: pointer;
+            border: 1px solid transparent; transition: all 0.15s ease;
+            text-decoration: none; white-space: nowrap;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: var(--primary); color: #ffffff; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-success { background: var(--success); color: #ffffff; }
+        .btn-success:hover { background: #047857; }
+        .btn-dark { background: #0f172a; color: #ffffff; }
+        .btn-dark:hover { background: #1e293b; }
+        .btn-outline { background: #ffffff; color: var(--text-main); border-color: var(--border); }
+        .btn-outline:hover { background: var(--bg-subtle); }
+        .btn-danger-outline { background: #fff; color: var(--primary); border-color: var(--primary-border); }
+        .btn-danger-outline:hover { background: var(--primary-soft); }
+        .btn-xs { padding: 5px 10px; font-size: 12.5px; }
+
+        /* Tabs */
+        .tabs-bar {
+            display: flex; gap: 8px; flex-wrap: wrap;
+            margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 12px;
+        }
+        .tab-btn {
+            padding: 9px 15px; border-radius: var(--radius-sm);
+            border: 1px solid var(--border); background: #ffffff;
+            color: var(--text-muted); font-family: inherit; font-size: 14px;
+            font-weight: 600; cursor: pointer;
+        }
+        .tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+        /* Tables */
+        .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+        th {
+            background: var(--bg-subtle); color: var(--text-main); font-weight: 700;
+            padding: 11px 12px; border-bottom: 1px solid var(--border); white-space: nowrap;
+        }
+        td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #fafafa; }
+
+        /* Badges */
+        .badge {
+            display: inline-flex; align-items: center; padding: 3px 9px;
+            border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap;
+        }
+        .badge-blood { background: var(--primary-soft); color: var(--primary-dark); border: 1px solid var(--primary-border); }
+        .badge-success { background: var(--success-soft); color: var(--success); border: 1px solid #a7f3d0; }
+        .badge-warning { background: var(--warning-soft); color: var(--warning); border: 1px solid #fde68a; }
+        .badge-info { background: var(--info-soft); color: var(--info); border: 1px solid #bfdbfe; }
+        .badge-muted { background: var(--bg-subtle); color: var(--text-muted); border: 1px solid var(--border); }
+
+        /* Auth Gate Box */
+        .auth-box {
+            max-width: 440px; margin: 32px auto; background: var(--bg-surface);
+            border: 1px solid var(--border); border-radius: var(--radius-lg);
+            padding: 26px; box-shadow: var(--shadow-md);
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+            display: flex; align-items: center; justify-content: center;
+            padding: 16px; z-index: 100;
+        }
+        .modal-card {
+            background: #ffffff; border-radius: var(--radius-lg);
+            max-width: 560px; width: 100%; max-height: 90vh;
+            overflow-y: auto; padding: 22px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed; bottom: 20px; right: 20px; z-index: 200;
+            display: flex; flex-direction: column; gap: 8px; max-width: 360px;
+        }
+        .toast {
+            padding: 12px 16px; border-radius: var(--radius-sm); color: #ffffff;
+            font-size: 14px; font-weight: 600; box-shadow: var(--shadow-md);
+            animation: slideIn 0.2s ease;
+        }
+        .toast-success { background: #059669; }
+        .toast-error { background: #dc2626; }
+        .toast-info { background: #1e293b; }
+        @keyframes slideIn {
+            from { transform: translateY(12px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Footer */
+        .app-footer {
+            background: var(--bg-surface); border-top: 1px solid var(--border);
+            padding: 16px; text-align: center; font-size: 13.5px; color: var(--text-muted); margin-top: auto;
+            display: flex; flex-direction: column; gap: 4px; align-items: center;
+        }
+        .app-footer a {
+            color: var(--primary); font-weight: 700; text-decoration: none;
+        }
+        .app-footer a:hover { text-decoration: underline; }
+
+        /* =========================================================
+           A4 PREMIUM CERTIFICATE & PRINT STYLES (210mm x 297mm)
+        ========================================================= */
+        .cert-viewport {
+            width: 100%; overflow-x: auto; padding: 16px 8px;
+            background: #e2e8f0; border-radius: var(--radius-lg);
+            display: flex; justify-content: center; align-items: flex-start;
+        }
+        .cert-a4-sheet {
+            width: 210mm; min-width: 210mm; height: 297mm; min-height: 297mm;
+            box-sizing: border-box; position: relative; background-color: #fffdf7;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(217, 119, 6, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(185, 28, 28, 0.07) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.09) 0%, transparent 65%),
+                repeating-linear-gradient(45deg, rgba(180, 83, 9, 0.018) 0px, rgba(180, 83, 9, 0.018) 2px, transparent 2px, transparent 10px);
+            padding: 12mm; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+            color: #1e293b; overflow: hidden; flex-shrink: 0;
+        }
+        .cert-outer-border {
+            width: 100%; height: 100%; border: 3.5px solid #991b1b; padding: 3.5mm;
+            box-sizing: border-box; position: relative;
+            background: linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(254,252,232,0.5) 100%);
+        }
+        .cert-inner-border {
+            width: 100%; height: 100%; border: 2px solid #b45309;
+            outline: 1px solid rgba(180, 83, 9, 0.45); outline-offset: -5px;
+            padding: 11mm 13mm; box-sizing: border-box; position: relative;
+            display: flex; flex-direction: column; justify-content: space-between; text-align: center;
+        }
+        .cert-corner { position: absolute; width: 24mm; height: 24mm; pointer-events: none; z-index: 2; }
+        .cert-corner-tl { top: 2mm; left: 2mm; }
+        .cert-corner-tr { top: 2mm; right: 2mm; transform: scaleX(-1); }
+        .cert-corner-bl { bottom: 2mm; left: 2mm; transform: scaleY(-1); }
+        .cert-corner-br { bottom: 2mm; right: 2mm; transform: scale(-1, -1); }
+        .cert-watermark {
+            position: absolute; top: 52%; left: 50%; transform: translate(-50%, -50%);
+            width: 115mm; height: 115mm; opacity: 0.065; pointer-events: none; z-index: 0;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .cert-watermark img, .cert-watermark svg { width: 100%; height: 100%; object-fit: contain; }
+        .cert-content-layer { position: relative; z-index: 3; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+        .cert-header-logo {
+            width: 22mm; height: 22mm; margin: 0 auto 3mm auto; border-radius: 50%;
+            border: 2.5px solid #b45309; padding: 2px; background: #ffffff;
+            box-shadow: 0 4px 12px rgba(180, 83, 9, 0.18);
+            display: flex; align-items: center; justify-content: center; overflow: hidden;
+        }
+        .cert-header-logo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+        .cert-ribbon {
+            display: inline-block; background: linear-gradient(90deg, #7f1d1d 0%, #b91c1c 50%, #7f1d1d 100%);
+            color: #fef3c7; border: 1.5px solid #f59e0b; padding: 2.5mm 12mm; border-radius: 999px;
+            font-size: 16pt; font-weight: 800; letter-spacing: 0.5px;
+            box-shadow: 0 4px 14px rgba(127, 29, 29, 0.25); margin: 4mm 0 2mm 0;
+        }
+        .cert-donor-script {
+            font-size: 25pt; font-weight: 800; color: #7f1d1d;
+            border-bottom: 2px dashed #b45309; display: inline-block;
+            padding: 0 12mm 1.5mm 12mm; margin: 3mm 0 4mm 0;
+        }
+        .cert-detail-card {
+            background: rgba(255, 255, 255, 0.85); border: 1.5px solid #e2c792;
+            border-radius: 8px; padding: 4.5mm 6mm; margin: 3mm auto; width: 92%;
+            box-shadow: inset 0 0 12px rgba(217, 119, 6, 0.06);
+        }
+        .cert-footer-grid { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 6mm; margin-top: 6mm; padding-top: 2mm; }
+        .cert-sig-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+        .cert-sig-box { width: 52mm; height: 20mm; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 1.5mm; overflow: hidden; }
+        .cert-sig-img { max-width: 100%; max-height: 19mm; object-fit: contain; mix-blend-mode: multiply; }
+        .cert-sig-line { width: 54mm; border-top: 1.5px solid #334155; padding-top: 1.5mm; }
+        .cert-center-seal {
+            width: 26mm; height: 26mm; border-radius: 50%; border: 2.5px double #b45309;
+            padding: 2px; background: #ffffff; display: flex; align-items: center; justify-content: center;
+            overflow: hidden; box-shadow: 0 3px 10px rgba(180, 83, 9, 0.2); margin: 0 auto;
+        }
+        .cert-center-seal img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+        @page { size: 210mm 297mm; margin: 0 !important; }
+        @media print {
+            html, body {
+                width: 210mm !important; height: 296mm !important; max-height: 296mm !important;
+                margin: 0 !important; padding: 0 !important; overflow: hidden !important;
+                background: #fffdf7 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+            }
+            .app-header, .notice-strip, .global-banner-card, .app-footer, .modal-backdrop, .toast-container,
+            #routeMainView, #routeVolunteerView, #routeSettingsView, #secAuthBox,
+            #secWorkspace > .section-head, #secWorkspace > .grid-4, #secWorkspace > .tabs-bar,
+            #secTabOverview, #secTabVolunteers, #secTabDonors, #secTabSignatures,
+            #secTabCertificate > .card > .section-head, #secTabCertificate > .card > .field {
+                display: none !important;
+            }
+            main.container, #routeSecretaryView, #secWorkspace, #secTabCertificate, #secTabCertificate > .card, .cert-viewport {
+                display: block !important; width: 210mm !important; height: 296mm !important;
+                margin: 0 !important; padding: 0 !important; border: none !important;
+                box-shadow: none !important; background: transparent !important; overflow: hidden !important;
+            }
+            #certificatePrintArea {
+                width: 210mm !important; height: 296mm !important; min-height: 296mm !important; max-height: 296mm !important;
+                margin: 0 !important; padding: 10mm !important; box-shadow: none !important;
+                border-radius: 0 !important; page-break-after: avoid !important; page-break-inside: avoid !important;
+                break-after: avoid !important; break-inside: avoid !important;
+            }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+    <!-- Top Header -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand-wrap">
+                <div class="brand-logo" id="headerLogoContainer"></div>
+                <div>
+                    <div class="brand-title" id="headerOrgTitle">ব্লাড ডোনেট ফাউন্ডেশন</div>
+                    <div class="brand-sub" id="headerOrgTagline">মানবতার সেবায় স্বেচ্ছায় রক্তদান</div>
+                </div>
+            </div>
+            <div class="header-right-group">
+                <span id="headerHelplineBadge" class="badge badge-blood hidden">HelpLine: —</span>
+                <span id="firebaseSyncStatus" class="sync-pill syncing">Live...</span>
+                <div id="headerRouteBadge" class="panel-pill">মেইন কন্ট্রোল প্যানেল</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Active Broadcast Notice Bar -->
+    <div id="globalNoticeBar" class="notice-strip hidden"></div>
+
+    <!-- Main Dynamic Workspace -->
+    <main class="container">
+
+        <!-- =========================================================
+             GLOBAL BANNER DISPLAY (Shown across ALL Panels if uploaded)
+        ========================================================= -->
+        <div id="globalBannerDisplay" class="global-banner-card hidden">
+            <img id="globalBannerImg" src="" alt="ফাউন্ডেশন ব্যানার">
+        </div>
+
+        <!-- =========================================================
+             ROUTE 1: MAIN PANEL (#main or default)
+        ========================================================= -->
+        <div id="routeMainView" class="hidden">
+            <div class="card" style="background:linear-gradient(135deg, #fff1f2 0%, #ffffff 100%);border-color:var(--primary-border);">
+                <div class="section-head" style="margin-bottom:12px;">
+                    <div>
+                        <h2 class="section-title">আলাদা ও সুরক্ষিত প্যানেল লিংকসমূহ</h2>
+                        <p class="section-desc">প্রতিটি প্যানেল সম্পূর্ণ আলাদা। নিচের লিংকগুলো কপি করে সংশ্লিষ্ট ব্যক্তিকে দিন—তারা অন্য কোনো প্যানেলে প্রবেশ করতে পারবেন না।</p>
+                    </div>
+                </div>
+                <div class="grid-3">
+                    <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;display:flex;flex-direction:column;gap:8px;">
+                        <strong style="color:var(--primary-dark);font-size:15px;">১. সাধারণ সম্পাদক</strong>
+                        <span style="font-size:12.5px;color:var(--text-muted);">ডোনার/স্বেচ্ছাসেবী অনুমোদন, স্বাক্ষর আপলোড, নোটিশ ও A4 সার্টিফিকেট।</span>
+                        <div style="display:flex;gap:8px;margin-top:auto;">
+                            <button type="button" class="btn btn-outline btn-xs" data-action="copy-link" data-hash="#secretary">লিংক কপি করুন</button>
+                            <a href="#secretary" target="_blank" class="btn btn-primary btn-xs">নতুন ট্যাবে খুলুন</a>
+                        </div>
+                    </div>
+                    <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;display:flex;flex-direction:column;gap:8px;">
+                        <strong style="color:var(--success);font-size:15px;">২. স্বেচ্ছাসেবী</strong>
+                        <span style="font-size:12.5px;color:var(--text-muted);">নিবন্ধন, রুগীর রক্তের আবেদন, নতুন ডোনার যোগ ও রুগীর আইডিতে ডোনার যুক্ত।</span>
+                        <div style="display:flex;gap:8px;margin-top:auto;">
+                            <button type="button" class="btn btn-outline btn-xs" data-action="copy-link" data-hash="#volunteer">লিংক কপি করুন</button>
+                            <a href="#volunteer" target="_blank" class="btn btn-success btn-xs">নতুন ট্যাবে খুলুন</a>
+                        </div>
+                    </div>
+                    <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;display:flex;flex-direction:column;gap:8px;">
+                        <strong style="color:var(--info);font-size:15px;">৩. সেটিংস ও ব্যাকআপ প্যানেল</strong>
+                        <span style="font-size:12.5px;color:var(--text-muted);">সিস্টেম ব্যাকআপ ডাউনলোড/রিস্টোর ও পিন ব্যবস্থাপনা।</span>
+                        <div style="display:flex;gap:8px;margin-top:auto;">
+                            <button type="button" class="btn btn-outline btn-xs" data-action="copy-link" data-hash="#settings">লিংক কপি করুন</button>
+                            <a href="#settings" target="_blank" class="btn btn-dark btn-xs">নতুন ট্যাবে খুলুন</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tabs-bar">
+                <button type="button" class="tab-btn active" data-action="switch-main-tab" data-tab="mainTabBrand">নাম, লোগো, ব্যানার, হেল্পলাইন ও লেখার বক্স</button>
+                <button type="button" class="tab-btn" data-action="switch-main-tab" data-tab="mainTabCredentials">সকল আইডি ও পাসওয়ার্ড নিয়ন্ত্রণ</button>
+            </div>
+
+            <!-- Main Tab 1: Branding, Banner, Helpline & Dynamic Labels -->
+            <div id="mainTabBrand" class="main-tab-panel">
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="section-title" style="margin-bottom:6px;">ফাউন্ডেশনের নাম, হেল্পলাইন, লোগো ও ব্যানার</h3>
+                        <p class="section-desc" style="margin-bottom:14px;">এখান থেকে নাম, স্লোগান, হেল্পলাইন নম্বর, লোগো এবং ব্যানার আপলোড করুন। ব্যানারটি সকল প্যানেলে প্রদর্শিত হবে।</p>
+                        <form id="formMainBrand" style="display:flex;flex-direction:column;gap:12px;">
+                            <div class="field">
+                                <label>ফাউন্ডেশন / সফটওয়্যারের নাম *</label>
+                                <input type="text" id="mainOrgName" class="input" required>
+                            </div>
+                            <div class="form-grid-2">
+                                <div class="field">
+                                    <label>স্লোগান / ট্যাগলাইন</label>
+                                    <input type="text" id="mainOrgTagline" class="input">
+                                </div>
+                                <div class="field">
+                                    <label>হেল্পলাইন নম্বর</label>
+                                    <input type="text" id="mainOrgHelpline" class="input" placeholder="যেমন: 017XXXXXXXX">
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label>কার্যালয়ের ঠিকানা</label>
+                                <input type="text" id="mainOrgAddress" class="input">
+                            </div>
+
+                            <!-- Logo Upload -->
+                            <div class="field">
+                                <label>ফাউন্ডেশন লোগো আপলোড (PNG / JPG)</label>
+                                <input type="file" id="mainLogoFile" accept="image/png, image/jpeg, image/jpg" class="input" style="padding:6px;">
+                            </div>
+                            <div style="display:flex;align-items:center;gap:12px;">
+                                <div id="mainLogoPreview" style="width:54px;height:54px;border-radius:12px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff;"></div>
+                                <button type="button" class="btn btn-outline btn-xs" data-action="clear-logo">ডিফল্ট লোগো ফিরিয়ে আনুন</button>
+                            </div>
+
+                            <!-- Banner Upload Section -->
+                            <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px;display:flex;flex-direction:column;gap:8px;">
+                                <div class="field">
+                                    <label style="color:var(--primary-dark);">ব্যানার আপলোড (সকল প্যানেলে শো করবে) - PNG / JPG</label>
+                                    <input type="file" id="mainBannerFile" accept="image/png, image/jpeg, image/jpg" class="input" style="padding:6px;">
+                                </div>
+                                <div id="mainBannerPreviewBox" style="width:100%;min-height:76px;border:1px dashed var(--border);border-radius:10px;background:var(--bg-subtle);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6px;">
+                                    <small style="color:var(--text-light)">কোনো ব্যানার আপলোড করা হয়নি</small>
+                                </div>
+                                <div style="display:flex;justify-content:flex-end;">
+                                    <button type="button" class="btn btn-danger-outline btn-xs" data-action="clear-banner">ব্যানার মুছুন</button>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">নাম, হেল্পলাইন, লোগো ও ব্যানার সেভ করুন</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="section-title" style="margin-bottom:6px;">সকল লেখার বক্স ও লেবেলের নাম আপডেট</h3>
+                        <p class="section-desc" style="margin-bottom:14px;">ওয়েবসাইটের ড্যাশবোর্ড ও ফর্মের লেখার বক্সগুলোর শিরোনাম আপনার পছন্দমতো আপডেট করুন।</p>
+                        <form id="formMainLabels" style="display:flex;flex-direction:column;gap:12px;">
+                            <div class="form-grid-2">
+                                <div class="field">
+                                    <label>কার্ড ১ শিরোনাম (মোট ডোনার)</label>
+                                    <input type="text" id="lblStatDonors" class="input" required>
+                                </div>
+                                <div class="field">
+                                    <label>কার্ড ২ শিরোনাম (মোট স্বেচ্ছাসেবী)</label>
+                                    <input type="text" id="lblStatVolunteers" class="input" required>
+                                </div>
+                                <div class="field">
+                                    <label>কার্ড ৩ শিরোনাম (মোট রুগী)</label>
+                                    <input type="text" id="lblStatPatients" class="input" required>
+                                </div>
+                                <div class="field">
+                                    <label>কার্ড ৪ শিরোনাম (সম্পন্ন)</label>
+                                    <input type="text" id="lblStatCompleted" class="input" required>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label>রুগীর রক্ত আবেদন বক্সের শিরোনাম</label>
+                                <input type="text" id="lblPatientFormTitle" class="input" required>
+                            </div>
+                            <div class="field">
+                                <label>ডোনার ও রুগী সংযোগ বক্সের শিরোনাম</label>
+                                <input type="text" id="lblConnectFormTitle" class="input" required>
+                            </div>
+                            <button type="submit" class="btn btn-dark">সকল লেখার বক্স আপডেট করুন</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Tab 2: All IDs & Passwords Control -->
+            <div id="mainTabCredentials" class="main-tab-panel hidden">
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="section-title" style="margin-bottom:6px;">প্রশাসনিক পাসওয়ার্ড ও পিন দেখুন / পরিবর্তন করুন</h3>
+                        <p class="section-desc" style="margin-bottom:14px;">সাধারণ সম্পাদক বা স্বেচ্ছাসেবী নিজের প্যানেল থেকে পাসওয়ার্ড পরিবর্তন করলে সেটিও এখানে লাইভ দেখা যাবে।</p>
+                        <form id="formMainAdminCreds" style="display:flex;flex-direction:column;gap:12px;">
+                            <div class="field">
+                                <label>সাধারণ সম্পাদক প্যানেল পাসওয়ার্ড (বর্তমান পাসওয়ার্ড)</label>
+                                <input type="text" id="mainGsPasswordInput" class="input" required>
+                            </div>
+                            <div class="field">
+                                <label>সেটিংস প্যানেল পিন (বর্তমান পিন)</label>
+                                <input type="text" id="mainSettingsPinInput" class="input" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">প্রশাসনিক পাসওয়ার্ড আপডেট করুন</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="section-title" style="margin-bottom:6px;">সরাসরি নতুন স্বেচ্ছাসেবী ও আইডি-পাসওয়ার্ড যোগ</h3>
+                        <p class="section-desc" style="margin-bottom:14px;">এখান থেকে যুক্ত করলে স্বেচ্ছাসেবী সরাসরি অনুমোদিত (Approved) হিসেবে যুক্ত হবে।</p>
+                        <form id="formMainAddVolunteer" style="display:flex;flex-direction:column;gap:10px;">
+                            <div class="form-grid-2">
+                                <div class="field">
+                                    <label>স্বেচ্ছাসেবীর নাম *</label>
+                                    <input type="text" id="mainVolName" class="input" required placeholder="পূর্ণ নাম">
+                                </div>
+                                <div class="field">
+                                    <label>পদবী *</label>
+                                    <input type="text" id="mainVolRole" class="input" required value="সদস্য">
+                                </div>
+                                <div class="field">
+                                    <label>ব্লাড গ্রুপ *</label>
+                                    <select id="mainVolGroup" class="select">
+                                        <option value="A+">A+</option><option value="A-">A-</option>
+                                        <option value="B+">B+</option><option value="B-">B-</option>
+                                        <option value="O+" selected>O+</option><option value="O-">O-</option>
+                                        <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>মোবাইল নম্বর (লগইন আইডি) *</label>
+                                    <input type="text" id="mainVolPhone" class="input" required placeholder="017XXXXXXXX">
+                                </div>
+                                <div class="field">
+                                    <label>পাসওয়ার্ড / পিন *</label>
+                                    <input type="text" id="mainVolPin" class="input" required value="1234">
+                                </div>
+                                <div class="field">
+                                    <label>ঠিকানা *</label>
+                                    <input type="text" id="mainVolAddress" class="input" required placeholder="জেলা / এলাকা">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-success">স্বেচ্ছাসেবী অ্যাকাউন্ট তৈরি করুন</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="section-head">
+                        <div>
+                            <h3 class="section-title">সকল স্বেচ্ছাসেবীর আইডি, পাসওয়ার্ড ও স্ট্যাটাস তালিকা</h3>
+                            <p class="section-desc">মেইন প্যানেল থেকে যেকোনো স্বেচ্ছাসেবীর পাসওয়ার্ড আপডেট বা স্ট্যাটাস পরিবর্তন করতে পারবেন।</p>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>নাম ও পদবী</th>
+                                    <th>ব্লাড গ্রুপ</th>
+                                    <th>লগইন আইডি (মোবাইল)</th>
+                                    <th>বর্তমান পাসওয়ার্ড / পিন</th>
+                                    <th>স্ট্যাটাস</th>
+                                    <th>অ্যাকশন</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mainVolTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             ROUTE 2: GENERAL SECRETARY PANEL (#secretary)
+        ========================================================= -->
+        <div id="routeSecretaryView" class="hidden">
+            <div id="secAuthBox" class="auth-box">
+                <h2 style="font-size:20px;font-weight:700;margin-bottom:6px;color:var(--primary-dark);">সাধারণ সম্পাদক লগইন</h2>
+                <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:16px;">সকল কার্যক্রম পরিচালনা, অনুমোদন ও সার্টিফিকেট প্রদানের জন্য পাসওয়ার্ড দিন। (যেমন: <strong>admin123</strong>)</p>
+                <form id="formSecLogin" style="display:flex;flex-direction:column;gap:12px;">
+                    <div class="field">
+                        <label>সাধারণ সম্পাদক পাসওয়ার্ড *</label>
+                        <input type="password" id="secLoginPassInput" class="input" required placeholder="পাসওয়ার্ড লিখুন">
+                    </div>
+                    <button type="submit" class="btn btn-primary">প্যানেলে প্রবেশ করুন</button>
+                </form>
+            </div>
+
+            <div id="secWorkspace" class="hidden">
+                <div class="section-head">
+                    <div>
+                        <h2 class="section-title">সাধারণ সম্পাদক ড্যাশবোর্ড ও নিয়ন্ত্রণ কক্ষ</h2>
+                        <p class="section-desc">স্বেচ্ছাসেবী অনুমোদন, ডোনার ও রুগী ব্যবস্থাপনা, স্বাক্ষর আপলোড ও A4 সার্টিফিকেট</p>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-xs" data-action="sec-logout">লগআউট</button>
+                </div>
+
+                <div class="grid-4" style="margin-bottom:20px;">
+                    <div class="stat-card">
+                        <span class="stat-label" id="secCardLbl1">মোট ডোনার</span>
+                        <span class="stat-value" style="color:var(--primary);" id="secStatDonors">0</span>
+                        <span class="stat-sub" id="secStatDonorsSub">প্রস্তুত: ০ | অপেক্ষমান: ০</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label" id="secCardLbl2">মোট স্বেচ্ছাসেবী</span>
+                        <span class="stat-value" style="color:var(--info);" id="secStatVols">0</span>
+                        <span class="stat-sub" id="secStatVolsSub">অনুমোদিত: ০ | অপেক্ষমান: ০</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label" id="secCardLbl3">মোট রুগীর আবেদন</span>
+                        <span class="stat-value" style="color:var(--warning);" id="secStatPatients">0</span>
+                        <span class="stat-sub" id="secStatPatientsSub">চলমান আবেদন: ০</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label" id="secCardLbl4">সম্পন্ন রক্তদান</span>
+                        <span class="stat-value" style="color:var(--success);" id="secStatCompleted">0</span>
+                        <span class="stat-sub">সফলভাবে রক্ত সংগ্রহ সম্পন্ন</span>
+                    </div>
+                </div>
+
+                <div class="tabs-bar">
+                    <button type="button" class="tab-btn active" data-action="switch-sec-tab" data-tab="secTabOverview">ড্যাশবোর্ড ও রুগীর আবেদন</button>
+                    <button type="button" class="tab-btn" data-action="switch-sec-tab" data-tab="secTabVolunteers">স্বেচ্ছাসেবী অনুমোদন ও সংশোধন</button>
+                    <button type="button" class="tab-btn" data-action="switch-sec-tab" data-tab="secTabDonors">ডোনার তালিকা ও ৯০ দিন রিমাইন্ডার</button>
+                    <button type="button" class="tab-btn" data-action="switch-sec-tab" data-tab="secTabCertificate">সার্টিফিকেট</button>
+                    <button type="button" class="tab-btn" data-action="switch-sec-tab" data-tab="secTabSignatures">স্বাক্ষর, নোটিশ ও পাসওয়ার্ড</button>
+                </div>
+
+                <!-- SEC TAB 1 -->
+                <div id="secTabOverview" class="sec-tab-panel">
+                    <div class="card">
+                        <div class="section-head">
+                            <div>
+                                <h3 class="section-title">রুগীর রক্তের আবেদন ও ডোনার সংযোগ তালিকা</h3>
+                                <p class="section-desc">রুগী ডোনারের সাথে যুক্ত হলে ডোনারের নাম ও পাশে রুগীর তথ্য দেখার বাটন প্রদর্শিত হবে।</p>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>আবেদন আইডি ও যুক্তকারী</th>
+                                        <th>রুগীর নাম ও হাসপাতাল</th>
+                                        <th>ব্লাড গ্রুপ ও ব্যাগ (পেলো / মোট)</th>
+                                        <th>অবস্থা</th>
+                                        <th>যুক্ত ডোনার ও এডিট হিস্ট্রি</th>
+                                        <th>অ্যাকশন</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="secPatientTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEC TAB 2 -->
+                <div id="secTabVolunteers" class="sec-tab-panel hidden">
+                    <div class="card">
+                        <div class="section-head">
+                            <div>
+                                <h3 class="section-title">স্বেচ্ছাসেবী আবেদন যাচাই, অনুমোদন ও ভুল সংশোধন</h3>
+                                <p class="section-desc">নতুন আবেদনকারীদের তথ্য যাচাই করে অনুমোদন দিন অথবা ভুল থাকলে সংশোধন করুন।</p>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>নাম ও পদবী</th>
+                                        <th>ব্লাড গ্রুপ</th>
+                                        <th>মোবাইল</th>
+                                        <th>ঠিকানা</th>
+                                        <th>স্ট্যাটাস</th>
+                                        <th>অ্যাকশন</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="secVolTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEC TAB 3 -->
+                <div id="secTabDonors" class="sec-tab-panel hidden">
+                    <div class="card">
+                        <h3 class="section-title" style="margin-bottom:12px;">নতুন ডোনার যুক্ত করুন</h3>
+                        <form id="formSecAddDonor" class="form-grid-2" style="gap:12px;">
+                            <div class="field">
+                                <label>ডোনারের নাম *</label>
+                                <input type="text" id="secNewDonorName" class="input" required placeholder="পূর্ণ নাম">
+                            </div>
+                            <div class="field">
+                                <label>ব্লাড গ্রুপ *</label>
+                                <select id="secNewDonorGroup" class="select">
+                                    <option value="A+">A+</option><option value="A-">A-</option>
+                                    <option value="B+">B+</option><option value="B-">B-</option>
+                                    <option value="O+" selected>O+</option><option value="O-">O-</option>
+                                    <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>মোবাইল নম্বর *</label>
+                                <input type="text" id="secNewDonorPhone" class="input" required placeholder="017XXXXXXXX">
+                            </div>
+                            <div class="field">
+                                <label>ঠিকানা *</label>
+                                <input type="text" id="secNewDonorAddress" class="input" required placeholder="জেলা / থানা">
+                            </div>
+                            <div class="field">
+                                <label>সর্বশেষ রক্তদানের তারিখ (ঐচ্ছিক)</label>
+                                <input type="date" id="secNewDonorDate" class="input">
+                            </div>
+                            <div class="field">
+                                <label>রুগীর আবেদন আইডি (যদি থাকে)</label>
+                                <input type="text" id="secNewDonorReqId" class="input" placeholder="REQ-1001">
+                            </div>
+                            <div style="grid-column: 1 / -1;">
+                                <button type="submit" class="btn btn-primary">ডোনার যুক্ত করুন</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="section-head">
+                            <div>
+                                <h3 class="section-title">সকল ডোনার ও ৯০ দিনের রক্তদান রিমাইন্ডার</h3>
+                                <p class="section-desc">রক্তদানের পর ৯০ দিন পর্যন্ত রুগীর তথ্য যুক্ত থাকবে এবং কাউন্টডাউন দেখাবে।</p>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ডোনারের নাম, গ্রুপ ও এডিট তথ্য</th>
+                                        <th>মোবাইল ও ঠিকানা</th>
+                                        <th>৯০ দিন রিমাইন্ডার স্ট্যাটাস</th>
+                                        <th>সংযুক্ত রুগীর তালিকা</th>
+                                        <th>অ্যাকশন</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="secDonorTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEC TAB 4: Premium A4 Certificate -->
+                <div id="secTabCertificate" class="sec-tab-panel hidden">
+                    <div class="card">
+                        <div class="section-head">
+                            <div>
+                                <h2 class="section-title">সম্মাননা সার্টিফিকেট প্রিভিউ, PDF ও JPG ডাউনলোড</h2>
+                                <p class="section-desc">সাধারণ সম্পাদক ও সভাপতির স্বাক্ষর, সংযুক্তকারী স্বেচ্ছাসেবীর নাম এবং রুগীর তথ্যসহ ১ পাতার A4 সার্টিফিকেট</p>
+                            </div>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <button type="button" class="btn btn-primary" data-action="download-cert-pdf">PDF ডাউনলোড</button>
+                                <button type="button" class="btn btn-success" data-action="download-cert-jpg">JPG ইমেজ ডাউনলোড</button>
+                                <button type="button" class="btn btn-dark" data-action="print-certificate">প্রিন্ট (১ পেজ)</button>
+                            </div>
+                        </div>
+                        <div class="field" style="max-width:440px;margin-bottom:14px;">
+                            <label>ডোনার নির্বাচন করুন</label>
+                            <select id="secCertDonorSelect" class="select"></select>
+                        </div>
+
+                        <div class="cert-viewport">
+                            <div id="certificatePrintArea" class="cert-a4-sheet">
+                                <div class="cert-outer-border">
+                                    <div class="cert-inner-border">
+                                        <svg class="cert-corner cert-corner-tl" viewBox="0 0 100 100" fill="none">
+                                            <path d="M4 4H90V12H12V90H4V4Z" fill="#991b1b"/>
+                                            <path d="M16 16H74V21H21V74H16V16Z" fill="#b45309"/>
+                                            <circle cx="28" cy="28" r="5" fill="#d97706"/>
+                                            <path d="M28 16C36 28 28 36 16 28" stroke="#991b1b" stroke-width="2"/>
+                                        </svg>
+                                        <svg class="cert-corner cert-corner-tr" viewBox="0 0 100 100" fill="none">
+                                            <path d="M4 4H90V12H12V90H4V4Z" fill="#991b1b"/>
+                                            <path d="M16 16H74V21H21V74H16V16Z" fill="#b45309"/>
+                                            <circle cx="28" cy="28" r="5" fill="#d97706"/>
+                                            <path d="M28 16C36 28 28 36 16 28" stroke="#991b1b" stroke-width="2"/>
+                                        </svg>
+                                        <svg class="cert-corner cert-corner-bl" viewBox="0 0 100 100" fill="none">
+                                            <path d="M4 4H90V12H12V90H4V4Z" fill="#991b1b"/>
+                                            <path d="M16 16H74V21H21V74H16V16Z" fill="#b45309"/>
+                                            <circle cx="28" cy="28" r="5" fill="#d97706"/>
+                                            <path d="M28 16C36 28 28 36 16 28" stroke="#991b1b" stroke-width="2"/>
+                                        </svg>
+                                        <svg class="cert-corner cert-corner-br" viewBox="0 0 100 100" fill="none">
+                                            <path d="M4 4H90V12H12V90H4V4Z" fill="#991b1b"/>
+                                            <path d="M16 16H74V21H21V74H16V16Z" fill="#b45309"/>
+                                            <circle cx="28" cy="28" r="5" fill="#d97706"/>
+                                            <path d="M28 16C36 28 28 36 16 28" stroke="#991b1b" stroke-width="2"/>
+                                        </svg>
+
+                                        <div class="cert-watermark" id="certWatermarkSlot"></div>
+
+                                        <div class="cert-content-layer">
+                                            <div>
+                                                <div style="display:flex;justify-content:space-between;font-size:9.5pt;color:#78350f;font-weight:600;margin-bottom:2mm;">
+                                                    <span id="certSerialNo">সনদ নং: CMBF-1001</span>
+                                                    <span id="certIssueDateTop">ইস্যুর তারিখ: —</span>
+                                                </div>
+
+                                                <div class="cert-header-logo" id="certLogoBox"></div>
+
+                                                <h2 id="certOrgName" style="font-size:21pt;font-weight:800;color:#7f1d1d;letter-spacing:0.3px;line-height:1.25;">ব্লাড ডোনেট ফাউন্ডেশন</h2>
+                                                <p id="certOrgTagline" style="font-size:10.5pt;color:#92400e;font-weight:600;margin-top:1mm;">মানবতার সেবায় স্বেচ্ছায় রক্তদান</p>
+                                                <p id="certOrgAddress" style="font-size:9.5pt;color:#475569;margin-top:0.5mm;">কেন্দ্রীয় কার্যালয়, ঢাকা, বাংলাদেশ</p>
+
+                                                <div class="cert-ribbon">সম্মাননা সনদপত্র</div>
+                                                <div style="font-size:9.5pt;font-weight:700;letter-spacing:2.5px;color:#b45309;text-transform:uppercase;">CERTIFICATE OF APPRECIATION</div>
+                                            </div>
+
+                                            <div style="margin:auto 0;">
+                                                <p style="font-size:12pt;color:#334155;font-weight:500;">এই মর্মে সশ্রদ্ধ কৃতজ্ঞতার সাথে প্রত্যয়ন করা যাচ্ছে যে,</p>
+                                                <div id="certDonorName" class="cert-donor-script">মোঃ আরিফুল ইসলাম</div>
+                                                <div style="margin-bottom:4mm;">
+                                                    <span style="display:inline-block;background:#fef2f2;border:1.5px solid #dc2626;color:#991b1b;padding:1.5mm 6mm;border-radius:999px;font-size:11.5pt;font-weight:800;">
+                                                        রক্তের গ্রুপ: <span id="certDonorGroup">O+</span>
+                                                    </span>
+                                                </div>
+                                                <p style="font-size:11.5pt;line-height:1.85;color:#1e293b;max-width:162mm;margin:0 auto;">
+                                                    তিনি মানবতার ডাকে সাড়া দিয়ে স্বেচ্ছায় ও নিঃস্বার্থভাবে মুমূর্ষু রুগী
+                                                    <strong id="certPatientNameInline" style="color:#991b1b;font-size:12.5pt;border-bottom:1.5px solid #dc2626;padding:0 2mm;">—</strong>
+                                                    -এর জীবন বাঁচাতে মূল্যবান রক্তদান করেছেন। তাঁর এই মহৎ মানবিক অবদানের স্বীকৃতিস্বরূপ ফাউন্ডেশনের পক্ষ থেকে এই সম্মাননা সনদপত্র প্রদান করা হলো।
+                                                </p>
+
+                                                <div class="cert-detail-card">
+                                                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2.5mm 6mm;text-align:left;font-size:10.2pt;">
+                                                        <div><span style="color:#64748b;">রুগীর নাম:</span> <strong id="certPatientNameBox" style="color:#991b1b;">—</strong></div>
+                                                        <div><span style="color:#64748b;">রুগীর আবেদন আইডি:</span> <strong id="certPatientReqId" style="color:#0f172a;font-family:monospace;">—</strong></div>
+                                                        <div><span style="color:#64748b;">সর্বশেষ রক্তদানের তারিখ:</span> <strong id="certDonationDate" style="color:#0f172a;">—</strong></div>
+                                                        <div><span style="color:#64748b;">ডোনার মোবাইল ও ঠিকানা:</span> <strong id="certDonorContact" style="color:#0f172a;">—</strong></div>
+                                                        <div style="grid-column: 1 / -1; border-top: 1px dashed #e2c792; padding-top: 2mm; margin-top: 0.5mm;">
+                                                            <span style="color:#64748b;">ডোনার ও রুগী সংযুক্তকারী স্বেচ্ছাসেবী:</span> <strong id="certConnectedByVol" style="color:#065f46;">—</strong>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <p style="font-size:10pt;color:#78350f;font-style:italic;margin-top:3mm;">
+                                                    “একটি ব্যাগ রক্ত, একটি পরিবারের নতুন হাসি — আমরা আপনার সুস্বাস্থ্য ও দীর্ঘায়ু কামনা করি।”
+                                                </p>
+                                            </div>
+
+                                            <div class="cert-footer-grid">
+                                                <div class="cert-sig-col">
+                                                    <div id="certGsSigImgBox" class="cert-sig-box"></div>
+                                                    <div class="cert-sig-line">
+                                                        <div id="certGsNameText" style="font-size:11pt;font-weight:700;color:#0f172a;">মোঃ সাইফুল ইসলাম</div>
+                                                        <div id="certGsTitleText" style="font-size:9.5pt;color:#475569;font-weight:600;">সাধারণ সম্পাদক</div>
+                                                    </div>
+                                                </div>
+
+                                                <div style="display:flex;flex-direction:column;align-items:center;">
+                                                    <div id="certCenterSealBox" class="cert-center-seal"></div>
+                                                    <span style="font-size:8pt;color:#92400e;font-weight:700;margin-top:1.5mm;letter-spacing:0.4px;">প্রোফাইল সীল</span>
+                                                </div>
+
+                                                <div class="cert-sig-col">
+                                                    <div id="certPresidentSigImgBox" class="cert-sig-box"></div>
+                                                    <div class="cert-sig-line">
+                                                        <div id="certPresidentNameText" style="font-size:11pt;font-weight:700;color:#0f172a;">আলহাজ্ব মোঃ আব্দুল করিম</div>
+                                                        <div id="certPresidentTitleText" style="font-size:9.5pt;color:#475569;font-weight:600;">সভাপতি</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEC TAB 5 -->
+                <div id="secTabSignatures" class="sec-tab-panel hidden">
+                    <div class="grid-2">
+                        <div class="card">
+                            <h3 class="section-title" style="margin-bottom:6px;">সাধারণ সম্পাদক ও সভাপতির স্বাক্ষর (PNG/JPG)</h3>
+                            <p class="section-desc" style="margin-bottom:14px;">স্বাক্ষরের ছবি আপলোড করলে তা সরাসরি সার্টিফিকেটে যুক্ত হবে।</p>
+                            <form id="formSecSignatures" style="display:flex;flex-direction:column;gap:14px;">
+                                <div style="padding:12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-subtle);display:flex;flex-direction:column;gap:10px;">
+                                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                                        <strong style="font-size:14px;color:var(--primary);">১. সাধারণ সম্পাদকের স্বাক্ষর ও তথ্য</strong>
+                                        <button type="button" class="btn btn-outline btn-xs" data-action="clear-sig" data-role="gs">স্বাক্ষর ছবি মুছুন</button>
+                                    </div>
+                                    <div class="form-grid-2">
+                                        <div class="field">
+                                            <label>সাধারণ সম্পাদকের নাম *</label>
+                                            <input type="text" id="secGsNameInput" class="input" required>
+                                        </div>
+                                        <div class="field">
+                                            <label>পদবী *</label>
+                                            <input type="text" id="secGsTitleInput" class="input" required>
+                                        </div>
+                                    </div>
+                                    <div class="field">
+                                        <label>স্বাক্ষর ফাইল আপলোড (PNG / JPG)</label>
+                                        <input type="file" id="secGsSigFile" accept="image/png, image/jpeg, image/jpg" class="input" style="padding:6px;">
+                                    </div>
+                                    <div id="secGsSigPreviewBox" style="height:64px;border:1px dashed var(--border);border-radius:8px;background:#ffffff;display:flex;align-items:center;justify-content:center;padding:6px;"></div>
+                                </div>
+
+                                <div style="padding:12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-subtle);display:flex;flex-direction:column;gap:10px;">
+                                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                                        <strong style="font-size:14px;color:var(--primary);">২. সভাপতির স্বাক্ষর ও তথ্য</strong>
+                                        <button type="button" class="btn btn-outline btn-xs" data-action="clear-sig" data-role="president">স্বাক্ষর ছবি মুছুন</button>
+                                    </div>
+                                    <div class="form-grid-2">
+                                        <div class="field">
+                                            <label>সভাপতির নাম *</label>
+                                            <input type="text" id="secPresidentNameInput" class="input" required>
+                                        </div>
+                                        <div class="field">
+                                            <label>পদবী *</label>
+                                            <input type="text" id="secPresidentTitleInput" class="input" required>
+                                        </div>
+                                    </div>
+                                    <div class="field">
+                                        <label>স্বাক্ষর ফাইল আপলোড (PNG / JPG)</label>
+                                        <input type="file" id="secPresidentSigFile" accept="image/png, image/jpeg, image/jpg" class="input" style="padding:6px;">
+                                    </div>
+                                    <div id="secPresidentSigPreviewBox" style="height:64px;border:1px dashed var(--border);border-radius:8px;background:#ffffff;display:flex;align-items:center;justify-content:center;padding:6px;"></div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary">সকল স্বাক্ষর ও তথ্য সংরক্ষণ করুন</button>
+                            </form>
+                        </div>
+
+                        <div style="display:flex;flex-direction:column;gap:18px;">
+                            <div class="card" style="margin-bottom:0;">
+                                <h3 class="section-title" style="margin-bottom:6px;">সবার উদ্দেশ্যে জরুরি নোটিশ / মেসেজ</h3>
+                                <p class="section-desc" style="margin-bottom:12px;">এখানে কোনো বার্তা প্রকাশ করলে তা সকল প্যানেলের উপরে প্রদর্শিত হবে।</p>
+                                <form id="formSecNotice" style="display:flex;flex-direction:column;gap:10px;">
+                                    <div class="field">
+                                        <label>নোটিশ বার্তা</label>
+                                        <textarea id="secNoticeText" class="textarea" rows="3" placeholder="যেমন: আগামী শুক্রবার সকাল ১০টায় রক্তদান ক্যাম্পেইন অনুষ্ঠিত হবে..."></textarea>
+                                    </div>
+                                    <div style="display:flex;gap:8px;">
+                                        <button type="submit" class="btn btn-primary">নোটিশ প্রকাশ করুন</button>
+                                        <button type="button" class="btn btn-outline" data-action="clear-notice">নোটিশ মুছুন</button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <div class="card" style="margin-bottom:0;">
+                                <h3 class="section-title" style="margin-bottom:6px;">সাধারণ সম্পাদক পাসওয়ার্ড পরিবর্তন</h3>
+                                <p class="section-desc" style="margin-bottom:12px;">নতুন পাসওয়ার্ড সেট করলে তা মেইন প্যানেলেও আপডেট হয়ে দেখা যাবে।</p>
+                                <form id="formSecChangePass" style="display:flex;flex-direction:column;gap:10px;">
+                                    <div class="field">
+                                        <label>বর্তমান পাসওয়ার্ড *</label>
+                                        <input type="password" id="secOldPass" class="input" required>
+                                    </div>
+                                    <div class="field">
+                                        <label>নতুন পাসওয়ার্ড *</label>
+                                        <input type="text" id="secNewPass" class="input" required placeholder="কমপক্ষে ৪ অক্ষর">
+                                    </div>
+                                    <button type="submit" class="btn btn-dark">পাসওয়ার্ড পরিবর্তন করুন</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             ROUTE 3: VOLUNTEER PANEL (#volunteer)
+        ========================================================= -->
+        <div id="routeVolunteerView" class="hidden">
+            <div id="volAuthGrid" class="grid-2" style="max-width:940px;margin:16px auto;">
+                <div class="card">
+                    <h2 class="section-title" style="margin-bottom:6px;color:var(--success);">স্বেচ্ছাসেবী লগইন</h2>
+                    <p class="section-desc" style="margin-bottom:14px;">অনুমোদিত মোবাইল নম্বর ও পিন দিয়ে প্রবেশ করুন। (যেমন: <strong>01711223344</strong>, পিন: <strong>1234</strong>)</p>
+                    <form id="formVolLogin" style="display:flex;flex-direction:column;gap:12px;">
+                        <div class="field">
+                            <label>মোবাইল নম্বর *</label>
+                            <input type="text" id="volLoginPhone" class="input" required placeholder="01711223344">
+                        </div>
+                        <div class="field">
+                            <label>পাসওয়ার্ড / পিন *</label>
+                            <input type="password" id="volLoginPin" class="input" required placeholder="1234">
+                        </div>
+                        <button type="submit" class="btn btn-success">লগইন করুন</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title" style="margin-bottom:6px;">নতুন স্বেচ্ছাসেবী নিবন্ধন</h2>
+                    <p class="section-desc" style="margin-bottom:14px;">আপনার তথ্য দিয়ে নিবন্ধন করুন। সাধারণ সম্পাদক অনুমোদন দিলে লগইন করতে পারবেন।</p>
+                    <form id="formVolRegister" style="display:flex;flex-direction:column;gap:10px;">
+                        <div class="form-grid-2">
+                            <div class="field">
+                                <label>পূর্ণ নাম *</label>
+                                <input type="text" id="volRegName" class="input" required placeholder="আপনার নাম">
+                            </div>
+                            <div class="field">
+                                <label>পদবী *</label>
+                                <input type="text" id="volRegRole" class="input" required placeholder="যেমন: সদস্য / সমন্বয়ক">
+                            </div>
+                            <div class="field">
+                                <label>ব্লাড গ্রুপ *</label>
+                                <select id="volRegGroup" class="select">
+                                    <option value="A+">A+</option><option value="A-">A-</option>
+                                    <option value="B+">B+</option><option value="B-">B-</option>
+                                    <option value="O+" selected>O+</option><option value="O-">O-</option>
+                                    <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>মোবাইল নম্বর *</label>
+                                <input type="text" id="volRegPhone" class="input" required placeholder="01XXXXXXXXX">
+                            </div>
+                            <div class="field">
+                                <label>পছন্দের পিন / পাসওয়ার্ড *</label>
+                                <input type="text" id="volRegPin" class="input" required placeholder="যেমন: 1234">
+                            </div>
+                            <div class="field">
+                                <label>ঠিকানা *</label>
+                                <input type="text" id="volRegAddress" class="input" required placeholder="থানা, জেলা">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">নিবন্ধন আবেদন জমা দিন</button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="volWorkspace" class="hidden">
+                <div class="card" style="background:linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%);border-color:#a7f3d0;">
+                    <div class="section-head" style="margin-bottom:0;">
+                        <div>
+                            <h2 class="section-title" id="volWelcomeTitle">স্বাগতম, স্বেচ্ছাসেবী</h2>
+                            <p class="section-desc" id="volWelcomeSub">পদবী ও ব্লাড গ্রুপ তথ্য</p>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-xs" data-action="vol-logout">লগআউট</button>
+                    </div>
+                </div>
+
+                <div class="tabs-bar">
+                    <button type="button" class="tab-btn active" data-action="switch-vol-tab" data-tab="volTabRequests">রুগীর আবেদন ও রক্ত সংগ্রহ সংযোগ</button>
+                    <button type="button" class="tab-btn" data-action="switch-vol-tab" data-tab="volTabAllDonors">সকল ডোনার ও রুগীর তালিকা</button>
+                    <button type="button" class="tab-btn" data-action="switch-vol-tab" data-tab="volTabAllVols">সকল স্বেচ্ছাসেবী ও পাসওয়ার্ড পরিবর্তন</button>
+                </div>
+
+                <!-- VOL TAB 1 -->
+                <div id="volTabRequests" class="vol-tab-panel">
+                    <div class="grid-2">
+                        <div class="card">
+                            <h3 class="section-title" id="volPatientBoxTitle" style="margin-bottom:6px;">রুগীর রক্তের জন্য আবেদন করুন</h3>
+                            <p class="section-desc" style="margin-bottom:12px;">আবেদন জমা দিলে অটোমেটিক একটি ইউনিক রুগীর আইডি (যেমন: REQ-1003) তৈরি হবে।</p>
+                            <form id="formVolPatientReq" style="display:flex;flex-direction:column;gap:10px;">
+                                <div class="form-grid-2">
+                                    <div class="field">
+                                        <label>রুগীর নাম *</label>
+                                        <input type="text" id="reqPatientName" class="input" required placeholder="রুগীর পূর্ণ নাম">
+                                    </div>
+                                    <div class="field">
+                                        <label>প্রয়োজনীয় ব্লাড গ্রুপ *</label>
+                                        <select id="reqBloodGroup" class="select">
+                                            <option value="A+">A+</option><option value="A-">A-</option>
+                                            <option value="B+">B+</option><option value="B-">B-</option>
+                                            <option value="O+" selected>O+</option><option value="O-">O-</option>
+                                            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                                        </select>
+                                    </div>
+                                    <div class="field">
+                                        <label>রক্তের পরিমাণ (ব্যাগ) *</label>
+                                        <input type="number" id="reqBags" class="input" min="1" max="10" value="1" required>
+                                    </div>
+                                    <div class="field">
+                                        <label>যোগাযোগের মোবাইল *</label>
+                                        <input type="text" id="reqPhone" class="input" required placeholder="01XXXXXXXXX">
+                                    </div>
+                                </div>
+                                <div class="field">
+                                    <label>হাসপাতালের নাম ও ঠিকানা *</label>
+                                    <input type="text" id="reqHospital" class="input" required placeholder="যেমন: ঢাকা মেডিকেল কলেজ হাসপাতাল">
+                                </div>
+                                <div class="field">
+                                    <label>রুগীর সমস্যা / নোট</label>
+                                    <input type="text" id="reqNote" class="input" placeholder="যেমন: জরুরি অপারেশন">
+                                </div>
+                                <button type="submit" class="btn btn-primary">রুগীর আবেদন প্রকাশ করুন</button>
+                            </form>
+                        </div>
+
+                        <div class="card">
+                            <h3 class="section-title" id="volConnectBoxTitle" style="margin-bottom:6px;">রক্ত সংগ্রহ সম্পন্ন: ডোনার ও রুগীর আইডি যুক্ত করুন</h3>
+                            <p class="section-desc" style="margin-bottom:12px;">একাধিক ব্যাগ প্রয়োজন হলে প্রতি ব্যাগের জন্য ডোনার যুক্ত করলে অটোমেটিক রুগীর প্রাপ্ত ব্যাগ সংখ্যা আপডেট হবে।</p>
+                            <form id="formVolConnectDonor" style="display:flex;flex-direction:column;gap:10px;">
+                                <div class="form-grid-2">
+                                    <div class="field">
+                                        <label>ডোনারের মোবাইল নম্বর *</label>
+                                        <input type="text" id="connDonorPhone" class="input" required placeholder="017XXXXXXXX" list="savedDonorsPhoneList">
+                                        <datalist id="savedDonorsPhoneList"></datalist>
+                                    </div>
+                                    <div class="field">
+                                        <label>ডোনারের নাম *</label>
+                                        <input type="text" id="connDonorName" class="input" required placeholder="ডোনারের নাম" list="savedDonorsNameList">
+                                        <datalist id="savedDonorsNameList"></datalist>
+                                    </div>
+                                    <div class="field">
+                                        <label>ব্লাড গ্রুপ *</label>
+                                        <select id="connDonorGroup" class="select">
+                                            <option value="A+">A+</option><option value="A-">A-</option>
+                                            <option value="B+">B+</option><option value="B-">B-</option>
+                                            <option value="O+" selected>O+</option><option value="O-">O-</option>
+                                            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                                        </select>
+                                    </div>
+                                    <div class="field">
+                                        <label>ডোনারের ঠিকানা *</label>
+                                        <input type="text" id="connDonorAddress" class="input" required placeholder="জেলা / এলাকা">
+                                    </div>
+                                    <div class="field">
+                                        <label>রুগীর আবেদন আইডি (যেমন: REQ-1001) *</label>
+                                        <input type="text" id="connPatientReqId" class="input" required placeholder="REQ-1001" list="activeReqIdList">
+                                        <datalist id="activeReqIdList"></datalist>
+                                    </div>
+                                    <div class="field">
+                                        <label>রক্তদানের তারিখ *</label>
+                                        <input type="date" id="connDonationDate" class="input" required>
+                                    </div>
+                                </div>
+                                <div id="connAutoMatchHint" style="font-size:12.5px;color:var(--success);font-weight:600;min-height:18px;"></div>
+                                <button type="submit" class="btn btn-success">রক্ত সংগ্রহ সম্পন্ন ও ডোনার আপডেট করুন</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Live Patient Requests List -->
+                    <div class="card">
+                        <div class="section-head">
+                            <div>
+                                <h3 class="section-title">চলমান ও সম্পন্ন রুগীর রক্তের আবেদনসমূহ</h3>
+                                <p class="section-desc">আবেদন আইডি কপি করে ডোনার সংযোগ বক্সে ব্যবহার করুন অথবা সম্পন্ন হওয়া রুগী ও ডোনারের তথ্য দেখুন।</p>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>আবেদন আইডি ও যুক্তকারী</th>
+                                        <th>রুগীর নাম ও হাসপাতাল</th>
+                                        <th>গ্রুপ ও ব্যাগ (পেলো / মোট)</th>
+                                        <th>যোগাযোগ</th>
+                                        <th>অবস্থা, যুক্ত ডোনার ও এডিট</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="volPatientTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VOL TAB 2: All Donors & Linked Patient List -->
+                <div id="volTabAllDonors" class="vol-tab-panel hidden">
+                    <div class="card">
+                        <h3 class="section-title" style="margin-bottom:12px;">নতুন ডোনার নিবন্ধন করুন</h3>
+                        <form id="formVolAddDonor" class="form-grid-2" style="gap:12px;">
+                            <div class="field">
+                                <label>ডোনারের নাম *</label>
+                                <input type="text" id="volNewDonorName" class="input" required placeholder="পূর্ণ নাম">
+                            </div>
+                            <div class="field">
+                                <label>ব্লাড গ্রুপ *</label>
+                                <select id="volNewDonorGroup" class="select">
+                                    <option value="A+">A+</option><option value="A-">A-</option>
+                                    <option value="B+">B+</option><option value="B-">B-</option>
+                                    <option value="O+" selected>O+</option><option value="O-">O-</option>
+                                    <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>মোবাইল নম্বর *</label>
+                                <input type="text" id="volNewDonorPhone" class="input" required placeholder="017XXXXXXXX">
+                            </div>
+                            <div class="field">
+                                <label>ঠিকানা *</label>
+                                <input type="text" id="volNewDonorAddress" class="input" required placeholder="জেলা / এলাকা">
+                            </div>
+                            <div class="field">
+                                <label>সর্বশেষ রক্তদানের তারিখ (ঐচ্ছিক)</label>
+                                <input type="date" id="volNewDonorDate" class="input">
+                            </div>
+                            <div style="display:flex;align-items:flex-end;">
+                                <button type="submit" class="btn btn-primary" style="width:100%;">ডোনার যুক্ত করুন</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="section-head">
+                            <div>
+                                <h3 class="section-title">সকল ডোনার ও রুগীর তালিকা চেক</h3>
+                                <p class="section-desc">প্রতিটি ডোনারের বর্তমান রক্তদানের অবস্থা এবং কোন কোন রুগীকে রক্ত দিয়েছেন তার সম্পূর্ণ তালিকা দেখুন।</p>
+                            </div>
+                            <select id="volDonorGroupFilter" class="select" style="max-width:180px;">
+                                <option value="ALL" selected>সকল ব্লাড গ্রুপ</option>
+                                <option value="A+">A+</option><option value="A-">A-</option>
+                                <option value="B+">B+</option><option value="B-">B-</option>
+                                <option value="O+">O+</option><option value="O-">O-</option>
+                                <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                            </select>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ডোনারের নাম ও এডিট তথ্য</th>
+                                        <th>গ্রুপ</th>
+                                        <th>মোবাইল ও ঠিকানা</th>
+                                        <th>রক্তদানের অবস্থা (৯০ দিন)</th>
+                                        <th>রুগীর তালিকা ও এডিট</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="volDonorTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VOL TAB 3: Volunteers & Password Change -->
+                <div id="volTabAllVols" class="vol-tab-panel hidden">
+                    <div class="grid-2">
+                        <div class="card">
+                            <h3 class="section-title" style="margin-bottom:6px;">আপনার লগইন পিন পরিবর্তন করুন</h3>
+                            <p class="section-desc" style="margin-bottom:12px;">নতুন পিন সেট করলে মেইন প্যানেলেও তা আপডেট হয়ে যাবে।</p>
+                            <form id="formVolSelfPass" style="display:flex;flex-direction:column;gap:10px;">
+                                <div class="field">
+                                    <label>নতুন পিন / পাসওয়ার্ড *</label>
+                                    <input type="text" id="volSelfNewPin" class="input" required placeholder="কমপক্ষে ৪ অক্ষর">
+                                </div>
+                                <button type="submit" class="btn btn-dark">পিন আপডেট করুন</button>
+                            </form>
+                        </div>
+                        <div class="card">
+                            <h3 class="section-title" style="margin-bottom:6px;">অনুমোদিত স্বেচ্ছাসেবী টিম</h3>
+                            <p class="section-desc" style="margin-bottom:12px;">জরুরি প্রয়োজনে সহকর্মী স্বেচ্ছাসেবীদের সাথে যোগাযোগ করুন।</p>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>নাম ও পদবী</th>
+                                            <th>গ্রুপ</th>
+                                            <th>মোবাইল</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="volTeamTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             ROUTE 4: SETTINGS & BACKUP PANEL (#settings)
+        ========================================================= -->
+        <div id="routeSettingsView" class="hidden">
+            <div id="setAuthBox" class="auth-box">
+                <h2 style="font-size:20px;font-weight:700;margin-bottom:6px;">সেটিংস ও ব্যাকআপ প্যানেল</h2>
+                <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:16px;">সিস্টেম ব্যাকআপ নিতে সেটিংস পিন দিন। (ডিফল্ট: <strong>0000</strong>)</p>
+                <form id="formSetLogin" style="display:flex;flex-direction:column;gap:12px;">
+                    <div class="field">
+                        <label>সেটিংস পিন *</label>
+                        <input type="password" id="setLoginPinInput" class="input" required placeholder="পিন লিখুন">
+                    </div>
+                    <button type="submit" class="btn btn-dark">সেটিংসে প্রবেশ করুন</button>
+                </form>
+            </div>
+
+            <div id="setWorkspace" class="hidden">
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="section-title" style="margin-bottom:6px;">সিস্টেম ডেটা ব্যাকআপ (JSON)</h3>
+                        <p class="section-desc" style="margin-bottom:14px;">সব ডোনার, স্বেচ্ছাসেবী ও রুগীর তথ্য ফাইল আকারে সংরক্ষণ করুন।</p>
+                        <button type="button" class="btn btn-primary" data-action="export-backup">সম্পূর্ণ ব্যাকআপ ডাউনলোড করুন</button>
+                    </div>
+                    <div class="card">
+                        <h3 class="section-title" style="margin-bottom:6px;">ব্যাকআপ রিস্টোর করুন</h3>
+                        <p class="section-desc" style="margin-bottom:14px;">পূর্বে ডাউনলোড করা JSON ফাইল আপলোড করে ডেটা ফিরিয়ে আনুন।</p>
+                        <input type="file" id="restoreBackupFile" accept=".json" class="input" style="padding:6px;margin-bottom:10px;">
+                        <button type="button" class="btn btn-dark" data-action="import-backup">ফাইল থেকে রিস্টোর করুন</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Reusable Modal -->
+    <div id="appModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="section-head" style="margin-bottom:12px;">
+                <h3 class="section-title" id="modalTitle">তথ্য</h3>
+                <button type="button" class="btn btn-outline btn-xs" data-action="close-modal">✕ বন্ধ করুন</button>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <div><span id="footerOrgName">ব্লাড ডোনেট ফাউন্ডেশন</span> — মানবতার সেবায় স্বেচ্ছায় রক্তদান</div>
+        <div>Developed by: <a href="https://bfcbd.shop" target="_blank" rel="noopener noreferrer">Brothers Fashion City</a></div>
+    </footer>
+
+    <!-- =========================================================
+         FIREBASE REALTIME DATABASE & COMPLETE APPLICATION SCRIPT
+    ========================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+        import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+        // আপনার Firebase Project Settings থেকে apiKey এবং appId নিচে বসান
+        const firebaseConfig = {
+            apiKey: "YOUR_FIREBASE_API_KEY",
+            authDomain: "blood-45697.firebaseapp.com",
+            databaseURL: "https://blood-45697-default-rtdb.firebaseio.com",
+            projectId: "blood-45697",
+            storageBucket: "blood-45697.firebasestorage.app",
+            appId: "YOUR_FIREBASE_APP_ID"
+        };
+
+        const DEFAULT_LOGO_SVG = `<svg viewBox="0 0 64 64" width="32" height="32" fill="none"><path d="M32 6C32 6 14 26.5 14 40C14 49.94 22.06 58 32 58C41.94 58 50 49.94 50 40C50 26.5 32 6 32 6Z" fill="#dc2626"/><path d="M25 39H39M32 32V46" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/></svg>`;
+
+        const DEFAULT_STATE = {
+            brand: {
+                name: "ব্লাড ডোনেট ফাউন্ডেশন",
+                tagline: "মানবতার সেবায় স্বেচ্ছায় রক্তদান",
+                helpline: "",
+                address: "কেন্দ্রীয় কার্যালয়, ঢাকা, বাংলাদেশ",
+                logo: "",
+                banner: ""
+            },
+            labels: {
+                statDonors: "মোট ডোনার",
+                statVolunteers: "মোট স্বেচ্ছাসেবী",
+                statPatients: "মোট রুগীর আবেদন",
+                statCompleted: "সম্পন্ন রক্তদান",
+                patientFormTitle: "রুগীর রক্তের জন্য আবেদন করুন",
+                connectFormTitle: "রক্ত সংগ্রহ সম্পন্ন: ডোনার ও রুগীর আইডি যুক্ত করুন"
+            },
+            auth: {
+                gsPassword: "admin123",
+                settingsPin: "0000"
+            },
+            signatures: {
+                gsName: "মোঃ সাইফুল ইসলাম",
+                gsTitle: "সাধারণ সম্পাদক",
+                gsSig: "",
+                presidentName: "আলহাজ্ব মোঃ আব্দুল করিম",
+                presidentTitle: "সভাপতি",
+                presidentSig: ""
+            },
+            notice: "",
+            volunteers: [
+                { id: "VOL-101", name: "মোঃ তানভীর আহমেদ", role: "সমন্বয়ক", group: "O+", phone: "01711223344", pin: "1234", address: "ঢাকা", status: "approved" }
+            ],
+            donors: [
+                {
+                    id: "DNR-101",
+                    name: "মোঃ আরিফুল ইসলাম",
+                    group: "O+",
+                    phone: "01811223344",
+                    address: "ধানমন্ডি, ঢাকা",
+                    lastDonationDate: "",
+                    linkedPatient: null,
+                    donationHistory: [],
+                    lastEditedBy: "",
+                    lastEditedAt: ""
+                }
+            ],
+            patients: [
+                {
+                    id: "REQ-1001",
+                    patientName: "আব্দুর রহমান",
+                    group: "O+",
+                    bags: 2,
+                    bagsFulfilled: 0,
+                    phone: "01911223344",
+                    hospital: "ঢাকা মেডিকেল কলেজ হাসপাতাল",
+                    note: "জরুরি অপারেশন",
+                    status: "pending",
+                    donorId: "",
+                    donorName: "",
+                    connectedDonors: [],
+                    addedByVolId: "VOL-101",
+                    addedByVolName: "মোঃ তানভীর আহমেদ",
+                    lastEditedBy: "",
+                    lastEditedAt: ""
+                }
+            ]
+        };
+
+        let appState = structuredClone(DEFAULT_STATE);
+        let db = null;
+        let dbRef = null;
+        let isFirebaseReady = false;
+        let secAuthenticated = sessionStorage.getItem("bdf_sec_auth") === "1";
+        let setAuthenticated = sessionStorage.getItem("bdf_set_auth") === "1";
+        let currentVolunteer = JSON.parse(sessionStorage.getItem("bdf_vol_user") || "null");
+
+        const $ = (id) => document.getElementById(id);
+
+        function getCurrentActorLabel() {
+            const hash = (window.location.hash || "#main").toLowerCase();
+            if (hash === "#secretary" && secAuthenticated) {
+                return `সাধারণ সম্পাদক (${appState.signatures.gsName || "Admin"})`;
+            }
+            if (hash === "#volunteer" && currentVolunteer) {
+                return `${currentVolunteer.name} (${currentVolunteer.id} / ${currentVolunteer.phone})`;
+            }
+            if (currentVolunteer) {
+                return `${currentVolunteer.name} (${currentVolunteer.id})`;
+            }
+            if (secAuthenticated) {
+                return `সাধারণ সম্পাদক (${appState.signatures.gsName || "Admin"})`;
+            }
+            return "মেইন কন্ট্রোল প্যানেল";
+        }
+
+        function getFormattedNow() {
+            return new Date().toLocaleString("bn-BD", {
+                day: "2-digit", month: "short", year: "numeric",
+                hour: "2-digit", minute: "2-digit"
+            });
+        }
+
+        function showToast(msg, type = "info") {
+            const box = $("toastContainer");
+            const el = document.createElement("div");
+            el.className = `toast toast-${type}`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        function openModal(title, htmlContent) {
+            $("modalTitle").textContent = title;
+            $("modalBody").innerHTML = htmlContent;
+            $("appModal").classList.remove("hidden");
+        }
+
+        function setSyncPill(mode, text) {
+            const pill = $("firebaseSyncStatus");
+            pill.className = `sync-pill ${mode}`;
+            pill.textContent = text;
+        }
+
+        function normalizeDonorsList(list) {
+            if (!Array.isArray(list)) return [];
+            return list.map(d => ({
+                ...d,
+                donationHistory: Array.isArray(d.donationHistory) ? d.donationHistory : [],
+                lastEditedBy: d.lastEditedBy || "",
+                lastEditedAt: d.lastEditedAt || ""
+            }));
+        }
+
+        function normalizePatientsList(list) {
+            if (!Array.isArray(list)) return [];
+            return list.map(p => {
+                const bags = Math.max(1, Number(p.bags) || 1);
+                let connectedDonors = Array.isArray(p.connectedDonors) ? [...p.connectedDonors] : [];
+                if (connectedDonors.length === 0 && p.donorName) {
+                    connectedDonors.push({
+                        donorId: p.donorId || "",
+                        donorName: p.donorName,
+                        date: "",
+                        connectedByVolName: p.connectedByVolName || p.addedByVolName || "",
+                        connectedByVolId: p.connectedByVolId || p.addedByVolId || ""
+                    });
+                }
+                let bagsFulfilled = typeof p.bagsFulfilled === "number"
+                    ? p.bagsFulfilled
+                    : (p.status === "completed" ? bags : connectedDonors.length);
+                bagsFulfilled = Math.max(0, Math.min(bags, bagsFulfilled));
+                const status = bagsFulfilled >= bags ? "completed" : "pending";
+                return {
+                    ...p,
+                    bags,
+                    bagsFulfilled,
+                    status,
+                    connectedDonors,
+                    addedByVolId: p.addedByVolId || "",
+                    addedByVolName: p.addedByVolName || "",
+                    lastEditedBy: p.lastEditedBy || "",
+                    lastEditedAt: p.lastEditedAt || ""
+                };
+            });
+        }
+
+        function loadLocalFallback() {
+            try {
+                const saved = localStorage.getItem("bdf_state_v1");
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState = {
+                        ...structuredClone(DEFAULT_STATE),
+                        ...parsed,
+                        brand: { ...DEFAULT_STATE.brand, ...(parsed.brand || {}) },
+                        labels: { ...DEFAULT_STATE.labels, ...(parsed.labels || {}) },
+                        auth: { ...DEFAULT_STATE.auth, ...(parsed.auth || {}) },
+                        signatures: { ...DEFAULT_STATE.signatures, ...(parsed.signatures || {}) },
+                        volunteers: Array.isArray(parsed.volunteers) ? parsed.volunteers : DEFAULT_STATE.volunteers,
+                        donors: normalizeDonorsList(parsed.donors || DEFAULT_STATE.donors),
+                        patients: normalizePatientsList(parsed.patients || DEFAULT_STATE.patients)
+                    };
+                }
+            } catch (e) {
+                console.warn("Local load failed", e);
+            }
+        }
+
+        async function saveState() {
+            localStorage.setItem("bdf_state_v1", JSON.stringify(appState));
+            renderAll();
+            if (isFirebaseReady && dbRef) {
+                try {
+                    setSyncPill("syncing", "সেভ হচ্ছে...");
+                    await set(dbRef, appState);
+                    setSyncPill("", "Live");
+                } catch (err) {
+                    console.error("Firebase write error:", err);
+                    setSyncPill("offline", "অফলাইন মোড (Firebase Rules/Key দেখুন)");
+                }
+            }
+        }
+
+        function initFirebase() {
+            loadLocalFallback();
+            renderAll();
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getDatabase(app);
+                dbRef = ref(db, "blood_foundation_db");
+
+                onValue(dbRef, (snapshot) => {
+                    isFirebaseReady = true;
+                    setSyncPill("", "Live");
+                    const val = snapshot.val();
+                    if (val) {
+                        appState = {
+                            ...structuredClone(DEFAULT_STATE),
+                            ...val,
+                            brand: { ...DEFAULT_STATE.brand, ...(val.brand || {}) },
+                            labels: { ...DEFAULT_STATE.labels, ...(val.labels || {}) },
+                            auth: { ...DEFAULT_STATE.auth, ...(val.auth || {}) },
+                            signatures: { ...DEFAULT_STATE.signatures, ...(val.signatures || {}) },
+                            volunteers: Array.isArray(val.volunteers) ? val.volunteers : [],
+                            donors: normalizeDonorsList(val.donors || []),
+                            patients: normalizePatientsList(val.patients || [])
+                        };
+                        localStorage.setItem("bdf_state_v1", JSON.stringify(appState));
+                        renderAll();
+                    } else {
+                        saveState();
+                    }
+                }, (error) => {
+                    console.error("Firebase connection error:", error);
+                    isFirebaseReady = false;
+                    setSyncPill("offline", "লোকাল মোড (সংযোগ ত্রুটি)");
+                });
+            } catch (err) {
+                console.error("Firebase init failed:", err);
+                setSyncPill("offline", "Offline");
+            }
+        }
+
+        function getDaysRemaining(lastDateStr) {
+            if (!lastDateStr) return 0;
+            const last = new Date(lastDateStr);
+            if (isNaN(last.getTime())) return 0;
+            const diffDays = Math.floor((Date.now() - last.getTime()) / (1000 * 60 * 60 * 24));
+            return Math.max(0, 90 - diffDays);
+        }
+
+        function readImageAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function getDonorPatientsList(donor) {
+            const map = new Map();
+            if (Array.isArray(donor.donationHistory)) {
+                donor.donationHistory.forEach(item => {
+                    if (item && item.reqId) {
+                        map.set(item.reqId, item);
+                    }
+                });
+            }
+            if (donor.linkedPatient && donor.linkedPatient.reqId && !map.has(donor.linkedPatient.reqId)) {
+                map.set(donor.linkedPatient.reqId, {
+                    reqId: donor.linkedPatient.reqId,
+                    patientName: donor.linkedPatient.patientName,
+                    hospital: donor.linkedPatient.hospital || "",
+                    phone: donor.linkedPatient.phone || "",
+                    date: donor.lastDonationDate || "",
+                    connectedByVolName: donor.linkedPatient.connectedByVolName || "",
+                    connectedByVolId: donor.linkedPatient.connectedByVolId || ""
+                });
+            }
+            appState.patients.forEach(p => {
+                const inConnected = Array.isArray(p.connectedDonors) && p.connectedDonors.some(c => c.donorId === donor.id || c.donorName === donor.name);
+                if ((inConnected || p.donorId === donor.id || (p.donorName && p.donorName === donor.name && p.status === "completed")) && !map.has(p.id)) {
+                    const connEntry = Array.isArray(p.connectedDonors) ? p.connectedDonors.find(c => c.donorId === donor.id || c.donorName === donor.name) : null;
+                    map.set(p.id, {
+                        reqId: p.id,
+                        patientName: p.patientName,
+                        hospital: p.hospital,
+                        phone: p.phone,
+                        date: connEntry?.date || donor.lastDonationDate || "",
+                        connectedByVolName: connEntry?.connectedByVolName || "",
+                        connectedByVolId: connEntry?.connectedByVolId || ""
+                    });
+                }
+            });
+            return Array.from(map.values());
+        }
+
+        function renderEditBadge(item) {
+            if (!item || !item.lastEditedBy) return "";
+            return `<div style="margin-top:4px;font-size:11.5px;color:#1d4ed8;background:#eff6ff;border:1px solid #bfdbfe;padding:2px 7px;border-radius:6px;display:inline-block;">
+                ✎ এডিট: <strong>${item.lastEditedBy}</strong>${item.lastEditedAt ? ` (${item.lastEditedAt})` : ""}
+            </div>`;
+        }
+
+        function renderBagProgressBadge(p) {
+            const total = Math.max(1, Number(p.bags) || 1);
+            const got = Math.max(0, Math.min(total, Number(p.bagsFulfilled) || 0));
+            const rem = Math.max(0, total - got);
+            const isDone = got >= total;
+            return `
+                <div style="display:flex;flex-direction:column;gap:3px;">
+                    <div><span class="badge badge-blood">${p.group}</span> <strong>মোট ${total} ব্যাগ</strong></div>
+                    <span class="badge ${isDone ? 'badge-success' : (got > 0 ? 'badge-info' : 'badge-warning')}">
+                        পেলো: ${got} / ${total} ব্যাগ ${isDone ? '(সম্পন্ন)' : `(বাকি ${rem} ব্যাগ)`}
+                    </span>
+                </div>
+            `;
+        }
+
+        function handleRouting() {
+            const hash = (window.location.hash || "#main").toLowerCase();
+            $("routeMainView").classList.add("hidden");
+            $("routeSecretaryView").classList.add("hidden");
+            $("routeVolunteerView").classList.add("hidden");
+            $("routeSettingsView").classList.add("hidden");
+
+            if (hash === "#secretary") {
+                $("routeSecretaryView").classList.remove("hidden");
+                $("headerRouteBadge").textContent = "সাধারণ সম্পাদক";
+                $("secAuthBox").classList.toggle("hidden", secAuthenticated);
+                $("secWorkspace").classList.toggle("hidden", !secAuthenticated);
+            } else if (hash === "#volunteer") {
+                $("routeVolunteerView").classList.remove("hidden");
+                $("headerRouteBadge").textContent = "স্বেচ্ছাসেবী";
+                $("volAuthGrid").classList.toggle("hidden", !!currentVolunteer);
+                $("volWorkspace").classList.toggle("hidden", !currentVolunteer);
+            } else if (hash === "#settings") {
+                $("routeSettingsView").classList.remove("hidden");
+                $("headerRouteBadge").textContent = "সেটিংস ও ব্যাকআপ";
+                $("setAuthBox").classList.toggle("hidden", setAuthenticated);
+                $("setWorkspace").classList.toggle("hidden", !setAuthenticated);
+            } else {
+                $("routeMainView").classList.remove("hidden");
+                $("headerRouteBadge").textContent = "মেইন কন্ট্রোল প্যানেল";
+            }
+        }
+
+        function renderAll() {
+            const logoHtml = appState.brand.logo ? `<img src="${appState.brand.logo}" alt="Logo">` : DEFAULT_LOGO_SVG;
+            $("headerLogoContainer").innerHTML = logoHtml;
+            $("headerOrgTitle").textContent = appState.brand.name;
+            $("headerOrgTagline").textContent = appState.brand.tagline;
+            $("footerOrgName").textContent = appState.brand.name;
+
+            if (appState.brand.banner && appState.brand.banner.trim()) {
+                $("globalBannerImg").src = appState.brand.banner;
+                $("globalBannerDisplay").classList.remove("hidden");
+            } else {
+                $("globalBannerImg").src = "";
+                $("globalBannerDisplay").classList.add("hidden");
+            }
+
+            if (appState.brand.helpline && appState.brand.helpline.trim()) {
+                $("headerHelplineBadge").textContent = "HelpLine: " + appState.brand.helpline.trim();
+                $("headerHelplineBadge").classList.remove("hidden");
+            } else {
+                $("headerHelplineBadge").classList.add("hidden");
+            }
+
+            if (appState.notice && appState.notice.trim()) {
+                $("globalNoticeBar").textContent = "জরুরি নোটিশ: " + appState.notice;
+                $("globalNoticeBar").classList.remove("hidden");
+            } else {
+                $("globalNoticeBar").classList.add("hidden");
+            }
+
+            $("secCardLbl1").textContent = appState.labels.statDonors;
+            $("secCardLbl2").textContent = appState.labels.statVolunteers;
+            $("secCardLbl3").textContent = appState.labels.statPatients;
+            $("secCardLbl4").textContent = appState.labels.statCompleted;
+            $("volPatientBoxTitle").textContent = appState.labels.patientFormTitle;
+            $("volConnectBoxTitle").textContent = appState.labels.connectFormTitle;
+
+            $("mainOrgName").value = appState.brand.name;
+            $("mainOrgTagline").value = appState.brand.tagline;
+            $("mainOrgHelpline").value = appState.brand.helpline || "";
+            $("mainOrgAddress").value = appState.brand.address;
+            $("mainLogoPreview").innerHTML = logoHtml;
+            $("mainBannerPreviewBox").innerHTML = appState.brand.banner
+                ? `<img src="${appState.brand.banner}" alt="Banner Preview" style="width:100%;max-height:140px;object-fit:cover;border-radius:6px;">`
+                : `<small style="color:var(--text-light)">কোনো ব্যানার আপলোড করা হয়নি</small>`;
+
+            $("lblStatDonors").value = appState.labels.statDonors;
+            $("lblStatVolunteers").value = appState.labels.statVolunteers;
+            $("lblStatPatients").value = appState.labels.statPatients;
+            $("lblStatCompleted").value = appState.labels.statCompleted;
+            $("lblPatientFormTitle").value = appState.labels.patientFormTitle;
+            $("lblConnectFormTitle").value = appState.labels.connectFormTitle;
+            $("mainGsPasswordInput").value = appState.auth.gsPassword;
+            $("mainSettingsPinInput").value = appState.auth.settingsPin;
+
+            // Main Volunteers Table
+            $("mainVolTableBody").innerHTML = appState.volunteers.map(v => `
+                <tr>
+                    <td><strong>${v.name}</strong><br><small style="color:var(--text-muted)">${v.role}</small></td>
+                    <td><span class="badge badge-blood">${v.group}</span></td>
+                    <td><code>${v.phone}</code></td>
+                    <td><code>${v.pin}</code></td>
+                    <td><span class="badge ${v.status === 'approved' ? 'badge-success' : 'badge-warning'}">${v.status === 'approved' ? 'অনুমোদিত' : 'পেন্ডিং'}</span></td>
+                    <td>
+                        <button class="btn btn-outline btn-xs" data-action="toggle-vol" data-id="${v.id}">${v.status === 'approved' ? 'স্থগিত' : 'অনুমোদন'}</button>
+                        <button class="btn btn-danger-outline btn-xs" data-action="del-vol" data-id="${v.id}">মুছুন</button>
+                    </td>
+                </tr>
+            `).join("") || `<tr><td colspan="6" style="text-align:center;">কোনো স্বেচ্ছাসেবী নেই</td></tr>`;
+
+            // Stats
+            const readyDonors = appState.donors.filter(d => getDaysRemaining(d.lastDonationDate) === 0).length;
+            const approvedVols = appState.volunteers.filter(v => v.status === "approved").length;
+            const completedPts = appState.patients.filter(p => p.status === "completed").length;
+
+            $("secStatDonors").textContent = appState.donors.length;
+            $("secStatDonorsSub").textContent = `প্রস্তুত: ${readyDonors} | অপেক্ষমান: ${appState.donors.length - readyDonors}`;
+            $("secStatVols").textContent = appState.volunteers.length;
+            $("secStatVolsSub").textContent = `অনুমোদিত: ${approvedVols} | পেন্ডিং: ${appState.volunteers.length - approvedVols}`;
+            $("secStatPatients").textContent = appState.patients.length;
+            $("secStatPatientsSub").textContent = `চলমান আবেদন: ${appState.patients.length - completedPts}`;
+            $("secStatCompleted").textContent = completedPts;
+
+            // Secretary Patients Table
+            $("secPatientTableBody").innerHTML = appState.patients.map(p => {
+                const addedByHtml = p.addedByVolName
+                    ? `<div style="font-size:12px;color:var(--success);margin-top:3px;">যুক্তকারী: <strong>${p.addedByVolName}</strong> (${p.addedByVolId || '—'})</div>`
+                    : `<div style="font-size:12px;color:var(--text-light);margin-top:3px;">যুক্তকারী: সিস্টেম</div>`;
+                const donorsListHtml = (p.connectedDonors && p.connectedDonors.length > 0)
+                    ? p.connectedDonors.map(c => `<div style="font-size:12.5px;">• <strong>${c.donorName}</strong>${c.connectedByVolName ? ` <small style="color:var(--text-muted)">(সংযোগ: ${c.connectedByVolName})</small>` : ''}</div>`).join("")
+                    : (p.donorName ? `<strong>${p.donorName}</strong>` : '<span style="color:var(--text-light)">এখনো ডোনার যুক্ত হয়নি</span>');
+
+                return `
+                    <tr>
+                        <td>
+                            <strong>${p.id}</strong>
+                            ${addedByHtml}
+                        </td>
+                        <td>
+                            <strong>${p.patientName}</strong><br>
+                            <small>${p.hospital} (${p.phone})</small>
+                            ${renderEditBadge(p)}
+                        </td>
+                        <td>${renderBagProgressBadge(p)}</td>
+                        <td><span class="badge ${p.status === 'completed' ? 'badge-success' : 'badge-warning'}">${p.status === 'completed' ? 'সম্পন্ন' : 'চলমান'}</span></td>
+                        <td>
+                            ${donorsListHtml}
+                            <div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap;">
+                                <button class="btn btn-outline btn-xs" data-action="view-patient" data-id="${p.id}">বিস্তারিত</button>
+                                <button class="btn btn-dark btn-xs" data-action="edit-patient" data-id="${p.id}">✎ এডিট</button>
+                            </div>
+                        </td>
+                        <td><button class="btn btn-danger-outline btn-xs" data-action="del-patient" data-id="${p.id}">মুছুন</button></td>
+                    </tr>
+                `;
+            }).join("") || `<tr><td colspan="6" style="text-align:center;">কোনো আবেদন নেই</td></tr>`;
+
+            // Secretary Volunteers Table (With Edit Button for General Secretary!)
+            $("secVolTableBody").innerHTML = appState.volunteers.map(v => `
+                <tr>
+                    <td>
+                        <strong>${v.name}</strong><br>
+                        <small>${v.role}</small>
+                        ${renderEditBadge(v)}
+                    </td>
+                    <td><span class="badge badge-blood">${v.group}</span></td>
+                    <td>${v.phone}<br><small style="color:var(--text-light)">পিন: ${v.pin}</small></td>
+                    <td>${v.address}</td>
+                    <td><span class="badge ${v.status === 'approved' ? 'badge-success' : 'badge-warning'}">${v.status === 'approved' ? 'অনুমোদিত' : 'পেন্ডিং'}</span></td>
+                    <td>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            <button class="btn btn-success btn-xs" data-action="toggle-vol" data-id="${v.id}">${v.status === 'approved' ? 'স্থগিত' : 'অনুমোদন'}</button>
+                            <button class="btn btn-dark btn-xs" data-action="edit-volunteer" data-id="${v.id}">✎ এডিট</button>
+                            <button class="btn btn-danger-outline btn-xs" data-action="del-vol" data-id="${v.id}">মুছুন</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join("");
+
+            // Secretary Donors Table
+            $("secDonorTableBody").innerHTML = appState.donors.map(d => {
+                const rem = getDaysRemaining(d.lastDonationDate);
+                const statusBadge = rem > 0
+                    ? `<span class="badge badge-warning">আরও ${rem} দিন বাকি</span>`
+                    : `<span class="badge badge-success">রক্তদানে প্রস্তুত</span>`;
+                const pList = getDonorPatientsList(d);
+                const linkedInfo = pList.length > 0
+                    ? `<div><strong>${pList[pList.length - 1].patientName}</strong> (${pList[pList.length - 1].reqId})</div>
+                       <button class="btn btn-outline btn-xs" style="margin-top:4px;" data-action="view-donor-patients" data-id="${d.id}">সকল রুগী দেখুন (${pList.length})</button>`
+                    : '<span style="color:var(--text-light);">কোনো রুগী যুক্ত নেই</span>';
+                return `
+                    <tr>
+                        <td>
+                            <strong>${d.name}</strong> <span class="badge badge-blood">${d.group}</span>
+                            ${renderEditBadge(d)}
+                        </td>
+                        <td>${d.phone}<br><small>${d.address}</small></td>
+                        <td>${statusBadge}</td>
+                        <td>${linkedInfo}</td>
+                        <td>
+                            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                                <button class="btn btn-dark btn-xs" data-action="edit-donor" data-id="${d.id}">✎ এডিট</button>
+                                <button class="btn btn-outline btn-xs" data-action="cert-donor" data-id="${d.id}">সার্টিফিকেট</button>
+                                <button class="btn btn-danger-outline btn-xs" data-action="del-donor" data-id="${d.id}">মুছুন</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+
+            // Signatures Preview
+            $("secGsNameInput").value = appState.signatures.gsName;
+            $("secGsTitleInput").value = appState.signatures.gsTitle;
+            $("secGsSigPreviewBox").innerHTML = appState.signatures.gsSig ? `<img src="${appState.signatures.gsSig}" style="max-height:52px;">` : `<small style="color:var(--text-light)">কোনো স্বাক্ষর আপলোড করা হয়নি</small>`;
+            $("secPresidentNameInput").value = appState.signatures.presidentName;
+            $("secPresidentTitleInput").value = appState.signatures.presidentTitle;
+            $("secPresidentSigPreviewBox").innerHTML = appState.signatures.presidentSig ? `<img src="${appState.signatures.presidentSig}" style="max-height:52px;">` : `<small style="color:var(--text-light)">কোনো স্বাক্ষর আপলোড করা হয়নি</small>`;
+            $("secNoticeText").value = appState.notice;
+
+            // Certificate Dropdown & Render
+            const certSelect = $("secCertDonorSelect");
+            const prevVal = certSelect.value;
+            certSelect.innerHTML = appState.donors.map(d => `<option value="${d.id}">${d.name} (${d.group} - ${d.phone})</option>`).join("");
+            if (prevVal && appState.donors.some(d => d.id === prevVal)) certSelect.value = prevVal;
+            renderCertificate();
+
+            // Volunteer Workspace
+            if (currentVolunteer) {
+                $("volWelcomeTitle").textContent = `স্বাগতম, ${currentVolunteer.name}`;
+                $("volWelcomeSub").textContent = `আইডি: ${currentVolunteer.id} | পদবী: ${currentVolunteer.role} | ব্লাড গ্রুপ: ${currentVolunteer.group} | মোবাইল: ${currentVolunteer.phone}`;
+            }
+
+            // Datalists for auto-lookup
+            $("savedDonorsPhoneList").innerHTML = appState.donors.map(d => `<option value="${d.phone}">${d.name} (${d.group})</option>`).join("");
+            $("savedDonorsNameList").innerHTML = appState.donors.map(d => `<option value="${d.name}">${d.phone}</option>`).join("");
+            $("activeReqIdList").innerHTML = appState.patients.filter(p => p.status !== "completed").map(p => {
+                const got = Number(p.bagsFulfilled) || 0;
+                return `<option value="${p.id}">${p.patientName} (${p.group} - পেলো ${got}/${p.bags} ব্যাগ)</option>`;
+            }).join("");
+
+            // Volunteer Patient Table (Everyone sees who added, bags got/total, edit badge & Edit button)
+            $("volPatientTableBody").innerHTML = appState.patients.map(p => {
+                const addedByHtml = p.addedByVolName
+                    ? `<div style="font-size:12px;color:var(--success);margin-top:3px;">যুক্তকারী: <strong>${p.addedByVolName}</strong> (${p.addedByVolId || '—'})</div>`
+                    : `<div style="font-size:12px;color:var(--text-light);margin-top:3px;">যুক্তকারী: সিস্টেম</div>`;
+                const donorsListHtml = (p.connectedDonors && p.connectedDonors.length > 0)
+                    ? p.connectedDonors.map(c => `<div style="font-size:12.5px;">ডোনার: <strong>${c.donorName}</strong>${c.connectedByVolName ? ` <small style="color:var(--text-muted)">(সংযোগ: ${c.connectedByVolName})</small>` : ''}</div>`).join("")
+                    : (p.donorName ? `<div style="font-size:12.5px;">ডোনার: <strong>${p.donorName}</strong></div>` : '');
+
+                return `
+                    <tr>
+                        <td>
+                            <strong>${p.id}</strong>
+                            ${addedByHtml}
+                        </td>
+                        <td>
+                            <strong>${p.patientName}</strong><br>
+                            <small>${p.hospital}</small>
+                            ${renderEditBadge(p)}
+                        </td>
+                        <td>${renderBagProgressBadge(p)}</td>
+                        <td>${p.phone}</td>
+                        <td>
+                            ${p.status === 'completed'
+                                ? `<span class="badge badge-success">সম্পন্ন</span>`
+                                : `<span class="badge badge-warning">প্রয়োজন</span>`
+                            }
+                            ${donorsListHtml}
+                            <div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap;">
+                                <button class="btn btn-outline btn-xs" data-action="view-patient" data-id="${p.id}">বিস্তারিত</button>
+                                <button class="btn btn-dark btn-xs" data-action="edit-patient" data-id="${p.id}">✎ এডিট</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("") || `<tr><td colspan="5" style="text-align:center;">কোনো রুগীর আবেদন নেই</td></tr>`;
+
+            // Volunteer Donors Table (Everyone can edit donor & see lastEditedBy)
+            const filterGrp = $("volDonorGroupFilter").value;
+            const filteredDonors = filterGrp === "ALL" ? appState.donors : appState.donors.filter(d => d.group === filterGrp);
+            $("volDonorTableBody").innerHTML = filteredDonors.map(d => {
+                const rem = getDaysRemaining(d.lastDonationDate);
+                const pList = getDonorPatientsList(d);
+                const patientCellHtml = pList.length > 0
+                    ? `<div style="display:flex;flex-direction:column;gap:4px;">
+                        <div><strong>${pList[pList.length - 1].patientName}</strong> <span class="badge badge-muted">${pList[pList.length - 1].reqId}</span></div>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-outline btn-xs" data-action="view-donor-patients" data-id="${d.id}">রুগীর তালিকা (${pList.length})</button>
+                            <button type="button" class="btn btn-dark btn-xs" data-action="edit-donor" data-id="${d.id}">✎ এডিট</button>
+                        </div>
+                       </div>`
+                    : `<div style="display:flex;flex-direction:column;gap:4px;">
+                        <span style="color:var(--text-light);font-size:13px;">এখনো কোনো রুগী যুক্ত নেই</span>
+                        <button type="button" class="btn btn-dark btn-xs" style="align-self:flex-start;" data-action="edit-donor" data-id="${d.id}">✎ ডোনার এডিট</button>
+                       </div>`;
+
+                return `
+                    <tr>
+                        <td>
+                            <strong>${d.name}</strong>
+                            ${renderEditBadge(d)}
+                        </td>
+                        <td><span class="badge badge-blood">${d.group}</span></td>
+                        <td>${d.phone}<br><small>${d.address}</small></td>
+                        <td>${rem > 0 ? `<span class="badge badge-warning">আরও ${rem} দিন বাকি</span>` : `<span class="badge badge-success">রক্তদানে প্রস্তুত</span>`}</td>
+                        <td>${patientCellHtml}</td>
+                    </tr>
+                `;
+            }).join("") || `<tr><td colspan="5" style="text-align:center;">কোনো ডোনার পাওয়া যায়নি</td></tr>`;
+
+            // Volunteer Team Table
+            $("volTeamTableBody").innerHTML = appState.volunteers.filter(v => v.status === "approved").map(v => `
+                <tr>
+                    <td><strong>${v.name}</strong><br><small>${v.role} (${v.id})</small></td>
+                    <td><span class="badge badge-blood">${v.group}</span></td>
+                    <td>${v.phone}</td>
+                </tr>
+            `).join("");
+        }
+
+        function renderCertificate() {
+            const donorId = $("secCertDonorSelect").value;
+            const donor = appState.donors.find(d => d.id === donorId) || appState.donors[0];
+            const logoHtml = appState.brand.logo ? `<img src="${appState.brand.logo}" alt="Logo">` : DEFAULT_LOGO_SVG;
+
+            $("certLogoBox").innerHTML = logoHtml;
+            $("certWatermarkSlot").innerHTML = logoHtml;
+            $("certCenterSealBox").innerHTML = logoHtml;
+            $("certOrgName").textContent = appState.brand.name;
+            $("certOrgTagline").textContent = appState.brand.tagline;
+            $("certOrgAddress").textContent = appState.brand.address;
+            $("certIssueDateTop").textContent = "ইস্যুর তারিখ: " + new Date().toLocaleDateString("bn-BD");
+
+            $("certGsNameText").textContent = appState.signatures.gsName;
+            $("certGsTitleText").textContent = appState.signatures.gsTitle;
+            $("certGsSigImgBox").innerHTML = appState.signatures.gsSig ? `<img src="${appState.signatures.gsSig}" class="cert-sig-img">` : "";
+
+            $("certPresidentNameText").textContent = appState.signatures.presidentName;
+            $("certPresidentTitleText").textContent = appState.signatures.presidentTitle;
+            $("certPresidentSigImgBox").innerHTML = appState.signatures.presidentSig ? `<img src="${appState.signatures.presidentSig}" class="cert-sig-img">` : "";
+
+            if (donor) {
+                $("certSerialNo").textContent = "সনদ নং: BDF-" + donor.id.replace(/\D/g, "");
+                $("certDonorName").textContent = donor.name;
+                $("certDonorGroup").textContent = donor.group;
+                $("certDonorContact").textContent = `${donor.phone}, ${donor.address}`;
+                $("certDonationDate").textContent = donor.lastDonationDate || "স্বেচ্ছায় নিবন্ধিত ডোনার";
+                const pName = donor.linkedPatient?.patientName || "অসহায় মুমূর্ষু রুগী";
+                const pReq = donor.linkedPatient?.reqId || "—";
+                $("certPatientNameInline").textContent = pName;
+                $("certPatientNameBox").textContent = pName;
+                $("certPatientReqId").textContent = pReq;
+
+                // Show Volunteer who connected Donor & Patient
+                let connectorText = "—";
+                if (donor.linkedPatient && donor.linkedPatient.connectedByVolName) {
+                    connectorText = `${donor.linkedPatient.connectedByVolName} (${donor.linkedPatient.connectedByVolId || "—"})`;
+                } else if (Array.isArray(donor.donationHistory) && donor.donationHistory.length > 0) {
+                    const lastHist = donor.donationHistory[donor.donationHistory.length - 1];
+                    if (lastHist.connectedByVolName) {
+                        connectorText = `${lastHist.connectedByVolName} (${lastHist.connectedByVolId || "—"})`;
+                    }
+                } else if (donor.linkedPatient && donor.linkedPatient.reqId) {
+                    const matchedPt = appState.patients.find(p => p.id === donor.linkedPatient.reqId);
+                    if (matchedPt) {
+                        const connEntry = Array.isArray(matchedPt.connectedDonors)
+                            ? matchedPt.connectedDonors.find(c => c.donorId === donor.id || c.donorName === donor.name)
+                            : null;
+                        if (connEntry && connEntry.connectedByVolName) {
+                            connectorText = `${connEntry.connectedByVolName} (${connEntry.connectedByVolId || "—"})`;
+                        } else if (matchedPt.addedByVolName) {
+                            connectorText = `${matchedPt.addedByVolName} (${matchedPt.addedByVolId || "—"})`;
+                        }
+                    }
+                }
+                $("certConnectedByVol").textContent = connectorText;
+            }
+        }
+
+        async function captureCertificateCanvas() {
+            const certEl = $("certificatePrintArea");
+            if (!window.html2canvas) {
+                throw new Error("html2canvas লোড হয়নি");
+            }
+            return await window.html2canvas(certEl, {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: "#fffdf7",
+                logging: false
+            });
+        }
+
+        // Event Delegation for buttons
+        document.addEventListener("click", async (e) => {
+            const btn = e.target.closest("[data-action]");
+            if (!btn) return;
+            const action = btn.dataset.action;
+
+            if (action === "copy-link") {
+                const url = window.location.origin + window.location.pathname + btn.dataset.hash;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(url).catch(() => {});
+                } else {
+                    const tmp = document.createElement("textarea");
+                    tmp.value = url;
+                    document.body.appendChild(tmp);
+                    tmp.select();
+                    document.execCommand("copy");
+                    tmp.remove();
+                }
+                showToast("লিংক কপি হয়েছে!", "success");
+            } else if (action === "switch-main-tab") {
+                document.querySelectorAll("#routeMainView .tab-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                document.querySelectorAll(".main-tab-panel").forEach(p => p.classList.add("hidden"));
+                $(btn.dataset.tab).classList.remove("hidden");
+            } else if (action === "switch-sec-tab") {
+                document.querySelectorAll("#secWorkspace .tab-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                document.querySelectorAll(".sec-tab-panel").forEach(p => p.classList.add("hidden"));
+                $(btn.dataset.tab).classList.remove("hidden");
+            } else if (action === "switch-vol-tab") {
+                document.querySelectorAll("#volWorkspace .tab-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                document.querySelectorAll(".vol-tab-panel").forEach(p => p.classList.add("hidden"));
+                $(btn.dataset.tab).classList.remove("hidden");
+            } else if (action === "clear-logo") {
+                appState.brand.logo = "";
+                await saveState();
+                showToast("ডিফল্ট লোগো সেট করা হয়েছে", "info");
+            } else if (action === "clear-banner") {
+                appState.brand.banner = "";
+                $("mainBannerFile").value = "";
+                await saveState();
+                showToast("ব্যানার মুছে ফেলা হয়েছে", "info");
+            } else if (action === "clear-sig") {
+                if (btn.dataset.role === "gs") appState.signatures.gsSig = "";
+                else appState.signatures.presidentSig = "";
+                await saveState();
+                showToast("স্বাক্ষর মুছে ফেলা হয়েছে", "info");
+            } else if (action === "clear-notice") {
+                appState.notice = "";
+                await saveState();
+                showToast("নোটিশ মুছে ফেলা হয়েছে", "info");
+            } else if (action === "toggle-vol") {
+                const v = appState.volunteers.find(x => x.id === btn.dataset.id);
+                if (v) {
+                    v.status = v.status === "approved" ? "pending" : "approved";
+                    await saveState();
+                    showToast("স্বেচ্ছাসেবীর স্ট্যাটাস আপডেট হয়েছে", "success");
+                }
+            } else if (action === "del-vol") {
+                appState.volunteers = appState.volunteers.filter(x => x.id !== btn.dataset.id);
+                await saveState();
+                showToast("স্বেচ্ছাসেবী মুছে ফেলা হয়েছে", "info");
+            } else if (action === "del-donor") {
+                appState.donors = appState.donors.filter(x => x.id !== btn.dataset.id);
+                await saveState();
+                showToast("ডোনার মুছে ফেলা হয়েছে", "info");
+            } else if (action === "del-patient") {
+                appState.patients = appState.patients.filter(x => x.id !== btn.dataset.id);
+                await saveState();
+                showToast("আবেদন মুছে ফেলা হয়েছে", "info");
+            } else if (action === "cert-donor") {
+                $("secCertDonorSelect").value = btn.dataset.id;
+                renderCertificate();
+                document.querySelector('[data-tab="secTabCertificate"]').click();
+            } else if (action === "print-certificate") {
+                window.print();
+            } else if (action === "download-cert-jpg") {
+                try {
+                    showToast("JPG সার্টিফিকেট তৈরি হচ্ছে...", "info");
+                    const canvas = await captureCertificateCanvas();
+                    const donorId = $("secCertDonorSelect").value;
+                    const donor = appState.donors.find(d => d.id === donorId) || appState.donors[0];
+                    const link = document.createElement("a");
+                    link.download = `Certificate-${donor ? donor.name : "Donor"}.jpg`;
+                    link.href = canvas.toDataURL("image/jpeg", 0.95);
+                    link.click();
+                    showToast("JPG ফাইল ডাউনলোড সম্পন্ন হয়েছে!", "success");
+                } catch (err) {
+                    console.error(err);
+                    showToast("JPG ডাউনলোড করতে সমস্যা হয়েছে!", "error");
+                }
+            } else if (action === "download-cert-pdf") {
+                try {
+                    showToast("PDF সার্টিফিকেট তৈরি হচ্ছে...", "info");
+                    const canvas = await captureCertificateCanvas();
+                    const imgData = canvas.toDataURL("image/jpeg", 0.95);
+                    const { jsPDF } = window.jspdf;
+                    const pdf = new jsPDF({
+                        orientation: "portrait",
+                        unit: "mm",
+                        format: "a4"
+                    });
+                    pdf.addImage(imgData, "JPEG", 0, 0, 210, 297);
+                    const donorId = $("secCertDonorSelect").value;
+                    const donor = appState.donors.find(d => d.id === donorId) || appState.donors[0];
+                    pdf.save(`Certificate-${donor ? donor.name : "Donor"}.pdf`);
+                    showToast("১ পেজের PDF ফাইল ডাউনলোড সম্পন্ন হয়েছে!", "success");
+                } catch (err) {
+                    console.error(err);
+                    showToast("PDF ডাউনলোড করতে সমস্যা হয়েছে!", "error");
+                }
+            } else if (action === "edit-donor") {
+                const d = appState.donors.find(x => x.id === btn.dataset.id);
+                if (d) {
+                    const groups = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
+                    openModal(`ডোনারের তথ্য এডিট করুন (${d.id})`, `
+                        <form id="formModalEditDonor" data-id="${d.id}" style="display:flex;flex-direction:column;gap:10px;">
+                            <div class="field">
+                                <label>ডোনারের নাম *</label>
+                                <input type="text" id="editDonorName" class="input" required value="${d.name}">
+                            </div>
+                            <div class="form-grid-2">
+                                <div class="field">
+                                    <label>ব্লাড গ্রুপ *</label>
+                                    <select id="editDonorGroup" class="select">
+                                        ${groups.map(g => `<option value="${g}" ${d.group === g ? 'selected' : ''}>${g}</option>`).join("")}
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>মোবাইল নম্বর *</label>
+                                    <input type="text" id="editDonorPhone" class="input" required value="${d.phone}">
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label>ঠিকানা *</label>
+                                <input type="text" id="editDonorAddress" class="input" required value="${d.address}">
+                            </div>
+                            <div class="field">
+                                <label>সর্বশেষ রক্তদানের তারিখ</label>
+                                <input type="date" id="editDonorDate" class="input" value="${d.lastDonationDate || ''}">
+                            </div>
+                            <div style="font-size:12.5px;color:var(--info);background:var(--info-soft);padding:8px 10px;border-radius:8px;">
+                                সেভ করলে আপনার আইডি (<strong>${getCurrentActorLabel()}</strong>) ডোনারের পাশে প্রদর্শিত হবে।
+                            </div>
+                            <button type="submit" class="btn btn-primary">পরিবর্তন সেভ করুন</button>
+                        </form>
+                    `);
+                }
+            } else if (action === "edit-patient") {
+                const p = appState.patients.find(x => x.id === btn.dataset.id);
+                if (p) {
+                    const groups = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
+                    const totalBags = Math.max(1, Number(p.bags) || 1);
+                    const gotBags = Math.max(0, Math.min(totalBags, Number(p.bagsFulfilled) || 0));
+                    openModal(`রুগীর তথ্য ও রক্তের ব্যাগ এডিট (${p.id})`, `
+                        <form id="formModalEditPatient" data-id="${p.id}" style="display:flex;flex-direction:column;gap:10px;">
+                            <div class="form-grid-2">
+                                <div class="field">
+                                    <label>রুগীর নাম *</label>
+                                    <input type="text" id="editPtName" class="input" required value="${p.patientName}">
+                                </div>
+                                <div class="field">
+                                    <label>ব্লাড গ্রুপ *</label>
+                                    <select id="editPtGroup" class="select">
+                                        ${groups.map(g => `<option value="${g}" ${p.group === g ? 'selected' : ''}>${g}</option>`).join("")}
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>মোট প্রয়োজনীয় ব্যাগ *</label>
+                                    <input type="number" id="editPtBags" class="input" min="1" max="20" required value="${totalBags}">
+                                </div>
+                                <div class="field">
+                                    <label>কত ব্যাগ রক্ত পেলো (প্রাপ্ত ব্যাগ) *</label>
+                                    <input type="number" id="editPtBagsFulfilled" class="input" min="0" max="20" required value="${gotBags}">
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label>যোগাযোগের মোবাইল *</label>
+                                <input type="text" id="editPtPhone" class="input" required value="${p.phone}">
+                            </div>
+                            <div class="field">
+                                <label>হাসপাতালের নাম ও ঠিকানা *</label>
+                                <input type="text" id="editPtHospital" class="input" required value="${p.hospital}">
+                            </div>
+                            <div class="field">
+                                <label>রুগীর সমস্যা / নোট</label>
+                                <input type="text" id="editPtNote" class="input" value="${p.note || ''}">
+                            </div>
+                            <div style="font-size:12.5px;color:var(--info);background:var(--info-soft);padding:8px 10px;border-radius:8px;">
+                                সেভ করলে আপনার আইডি (<strong>${getCurrentActorLabel()}</strong>) রুগীর তথ্যের পাশে শো করবে।
+                            </div>
+                            <button type="submit" class="btn btn-primary">রুগীর তথ্য আপডেট করুন</button>
+                        </form>
+                    `);
+                }
+            } else if (action === "edit-volunteer") {
+                if (!secAuthenticated) {
+                    showToast("শুধুমাত্র সাধারণ সম্পাদক স্বেচ্ছাসেবীর তথ্য এডিট করতে পারবেন!", "error");
+                    return;
+                }
+                const v = appState.volunteers.find(x => x.id === btn.dataset.id);
+                if (v) {
+                    const groups = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
+                    openModal(`স্বেচ্ছাসেবীর তথ্য সংশোধন (${v.id})`, `
+                        <form id="formModalEditVolunteer" data-id="${v.id}" style="display:flex;flex-direction:column;gap:10px;">
+                            <div class="form-grid-2">
+                                <div class="field">
+                                    <label>স্বেচ্ছাসেবীর নাম *</label>
+                                    <input type="text" id="editVolName" class="input" required value="${v.name}">
+                                </div>
+                                <div class="field">
+                                    <label>পদবী *</label>
+                                    <input type="text" id="editVolRole" class="input" required value="${v.role}">
+                                </div>
+                                <div class="field">
+                                    <label>ব্লাড গ্রুপ *</label>
+                                    <select id="editVolGroup" class="select">
+                                        ${groups.map(g => `<option value="${g}" ${v.group === g ? 'selected' : ''}>${g}</option>`).join("")}
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>মোবাইল নম্বর (লগইন আইডি) *</label>
+                                    <input type="text" id="editVolPhone" class="input" required value="${v.phone}">
+                                </div>
+                                <div class="field">
+                                    <label>পাসওয়ার্ড / পিন *</label>
+                                    <input type="text" id="editVolPin" class="input" required value="${v.pin}">
+                                </div>
+                                <div class="field">
+                                    <label>স্ট্যাটাস *</label>
+                                    <select id="editVolStatus" class="select">
+                                        <option value="approved" ${v.status === 'approved' ? 'selected' : ''}>অনুমোদিত (Approved)</option>
+                                        <option value="pending" ${v.status === 'pending' ? 'selected' : ''}>পেন্ডিং (Pending)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label>ঠিকানা *</label>
+                                <input type="text" id="editVolAddress" class="input" required value="${v.address}">
+                            </div>
+                            <button type="submit" class="btn btn-primary">স্বেচ্ছাসেবীর তথ্য সেভ করুন</button>
+                        </form>
+                    `);
+                }
+            } else if (action === "view-patient") {
+                const p = appState.patients.find(x => x.id === btn.dataset.id);
+                if (p) {
+                    const total = Math.max(1, Number(p.bags) || 1);
+                    const got = Math.max(0, Math.min(total, Number(p.bagsFulfilled) || 0));
+                    const donorsHtml = (p.connectedDonors && p.connectedDonors.length > 0)
+                        ? `<ul style="margin-left:18px;margin-top:4px;">` + p.connectedDonors.map(c =>
+                            `<li><strong>${c.donorName}</strong> ${c.date ? `(${c.date})` : ''} — সংযুক্তকারী স্বেচ্ছাসেবী: <strong>${c.connectedByVolName || '—'}</strong></li>`
+                          ).join("") + `</ul>`
+                        : (p.donorName || 'যুক্ত হয়নি');
+
+                    openModal(`রুগীর বিস্তারিত (${p.id})`, `
+                        <div style="display:flex;flex-direction:column;gap:8px;font-size:14.5px;">
+                            <p><strong>রুগীর নাম:</strong> ${p.patientName}</p>
+                            <p><strong>ব্লাড গ্রুপ:</strong> <span class="badge badge-blood">${p.group}</span></p>
+                            <p><strong>রক্তের ব্যাগ আপডেট:</strong> মোট <strong>${total}</strong> ব্যাগের মধ্যে পেলো <strong>${got}</strong> ব্যাগ (বাকি <strong>${Math.max(0, total - got)}</strong> ব্যাগ)</p>
+                            <p><strong>হাসপাতাল:</strong> ${p.hospital}</p>
+                            <p><strong>যোগাযোগ:</strong> ${p.phone}</p>
+                            <p><strong>নোট:</strong> ${p.note || 'নেই'}</p>
+                            <p><strong>রুগী যুক্তকারী স্বেচ্ছাসেবী:</strong> ${p.addedByVolName ? `${p.addedByVolName} (${p.addedByVolId || '—'})` : 'সিস্টেম'}</p>
+                            <div><strong>রক্তদাতা ও সংযুক্তকারী স্বেচ্ছাসেবী:</strong> ${donorsHtml}</div>
+                            ${p.lastEditedBy ? `<p style="color:#1d4ed8;"><strong>সর্বশেষ এডিট:</strong> ${p.lastEditedBy} (${p.lastEditedAt || ''})</p>` : ''}
+                        </div>
+                    `);
+                }
+            } else if (action === "view-donor-patients") {
+                const d = appState.donors.find(x => x.id === btn.dataset.id);
+                if (d) {
+                    const pList = getDonorPatientsList(d);
+                    const listHtml = pList.length > 0
+                        ? `<div class="table-wrap" style="margin-top:10px;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>আইডি</th>
+                                        <th>রুগীর নাম</th>
+                                        <th>হাসপাতাল ও ফোন</th>
+                                        <th>তারিখ ও সংযুক্তকারী</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${pList.map(item => {
+                                        const fullPt = appState.patients.find(x => x.id === item.reqId);
+                                        const hosp = item.hospital || fullPt?.hospital || "—";
+                                        const ph = item.phone || fullPt?.phone || "—";
+                                        const connBy = item.connectedByVolName ? `${item.connectedByVolName} (${item.connectedByVolId || '—'})` : "—";
+                                        return `
+                                            <tr>
+                                                <td><strong>${item.reqId}</strong></td>
+                                                <td><strong>${item.patientName}</strong></td>
+                                                <td>${hosp}<br><small>${ph}</small></td>
+                                                <td>${item.date || "—"}<br><small style="color:var(--success)">সংযোগ: ${connBy}</small></td>
+                                            </tr>
+                                        `;
+                                    }).join("")}
+                                </tbody>
+                            </table>
+                           </div>`
+                        : `<p style="color:var(--text-muted);margin-top:8px;">এই ডোনারের সাথে এখনো কোনো রুগী যুক্ত নেই।</p>`;
+
+                    openModal(`ডোনার: ${d.name} (${d.group}) — রুগীর তালিকা`, `
+                        <div style="font-size:14px;">
+                            <p style="margin-bottom:6px;"><strong>মোবাইল:</strong> ${d.phone} | <strong>ঠিকানা:</strong> ${d.address}</p>
+                            <p style="margin-bottom:8px;"><strong>মোট রক্তদানকৃত রুগী:</strong> ${pList.length} জন</p>
+                            ${listHtml}
+                        </div>
+                    `);
+                }
+            } else if (action === "close-modal") {
+                $("appModal").classList.add("hidden");
+            } else if (action === "sec-logout") {
+                secAuthenticated = false;
+                sessionStorage.removeItem("bdf_sec_auth");
+                handleRouting();
+            } else if (action === "vol-logout") {
+                currentVolunteer = null;
+                sessionStorage.removeItem("bdf_vol_user");
+                handleRouting();
+            } else if (action === "export-backup") {
+                const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(blob);
+                a.download = `blood-foundation-backup-${new Date().toISOString().slice(0,10)}.json`;
+                a.click();
+            } else if (action === "import-backup") {
+                const file = $("restoreBackupFile").files[0];
+                if (!file) return showToast("JSON ফাইল নির্বাচন করুন", "error");
+                const text = await file.text();
+                appState = JSON.parse(text);
+                await saveState();
+                showToast("ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!", "success");
+            }
+        });
+
+        // Modal Edit Form Submissions (Event Delegation on submit)
+        document.addEventListener("submit", async (e) => {
+            if (e.target.id === "formModalEditDonor") {
+                e.preventDefault();
+                const id = e.target.dataset.id;
+                const d = appState.donors.find(x => x.id === id);
+                if (d) {
+                    d.name = $("editDonorName").value.trim();
+                    d.group = $("editDonorGroup").value;
+                    d.phone = $("editDonorPhone").value.trim();
+                    d.address = $("editDonorAddress").value.trim();
+                    d.lastDonationDate = $("editDonorDate").value;
+                    d.lastEditedBy = getCurrentActorLabel();
+                    d.lastEditedAt = getFormattedNow();
+                    $("appModal").classList.add("hidden");
+                    await saveState();
+                    showToast("ডোনারের তথ্য সফলভাবে আপডেট হয়েছে!", "success");
+                }
+            } else if (e.target.id === "formModalEditPatient") {
+                e.preventDefault();
+                const id = e.target.dataset.id;
+                const p = appState.patients.find(x => x.id === id);
+                if (p) {
+                    const total = Math.max(1, Number($("editPtBags").value) || 1);
+                    const got = Math.max(0, Math.min(total, Number($("editPtBagsFulfilled").value) || 0));
+                    p.patientName = $("editPtName").value.trim();
+                    p.group = $("editPtGroup").value;
+                    p.bags = total;
+                    p.bagsFulfilled = got;
+                    p.status = got >= total ? "completed" : "pending";
+                    p.phone = $("editPtPhone").value.trim();
+                    p.hospital = $("editPtHospital").value.trim();
+                    p.note = $("editPtNote").value.trim();
+                    p.lastEditedBy = getCurrentActorLabel();
+                    p.lastEditedAt = getFormattedNow();
+                    $("appModal").classList.add("hidden");
+                    await saveState();
+                    showToast("রুগীর তথ্য ও রক্তের ব্যাগ আপডেট হয়েছে!", "success");
+                }
+            } else if (e.target.id === "formModalEditVolunteer") {
+                e.preventDefault();
+                if (!secAuthenticated) return;
+                const id = e.target.dataset.id;
+                const v = appState.volunteers.find(x => x.id === id);
+                if (v) {
+                    v.name = $("editVolName").value.trim();
+                    v.role = $("editVolRole").value.trim();
+                    v.group = $("editVolGroup").value;
+                    v.phone = $("editVolPhone").value.trim();
+                    v.pin = $("editVolPin").value.trim();
+                    v.status = $("editVolStatus").value;
+                    v.address = $("editVolAddress").value.trim();
+                    v.lastEditedBy = getCurrentActorLabel();
+                    v.lastEditedAt = getFormattedNow();
+                    $("appModal").classList.add("hidden");
+                    await saveState();
+                    showToast("স্বেচ্ছাসেবীর তথ্য সংশোধন সেভ হয়েছে!", "success");
+                }
+            }
+        });
+
+        // Static Form Submissions
+        $("formMainBrand").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            appState.brand.name = $("mainOrgName").value.trim();
+            appState.brand.tagline = $("mainOrgTagline").value.trim();
+            appState.brand.helpline = $("mainOrgHelpline").value.trim();
+            appState.brand.address = $("mainOrgAddress").value.trim();
+
+            const logoFile = $("mainLogoFile").files[0];
+            if (logoFile) appState.brand.logo = await readImageAsBase64(logoFile);
+
+            const bannerFile = $("mainBannerFile").files[0];
+            if (bannerFile) appState.brand.banner = await readImageAsBase64(bannerFile);
+
+            await saveState();
+            showToast("নাম, হেল্পলাইন, লোগো ও ব্যানার সেভ হয়েছে!", "success");
+        });
+
+        $("mainBannerFile").addEventListener("change", async (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const previewUrl = await readImageAsBase64(file);
+                $("mainBannerPreviewBox").innerHTML = `<img src="${previewUrl}" alt="Banner Preview" style="width:100%;max-height:140px;object-fit:cover;border-radius:6px;">`;
+            }
+        });
+
+        $("formMainLabels").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            appState.labels.statDonors = $("lblStatDonors").value.trim();
+            appState.labels.statVolunteers = $("lblStatVolunteers").value.trim();
+            appState.labels.statPatients = $("lblStatPatients").value.trim();
+            appState.labels.statCompleted = $("lblStatCompleted").value.trim();
+            appState.labels.patientFormTitle = $("lblPatientFormTitle").value.trim();
+            appState.labels.connectFormTitle = $("lblConnectFormTitle").value.trim();
+            await saveState();
+            showToast("লেখার বক্সগুলো আপডেট হয়েছে!", "success");
+        });
+
+        $("formMainAdminCreds").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            appState.auth.gsPassword = $("mainGsPasswordInput").value.trim();
+            appState.auth.settingsPin = $("mainSettingsPinInput").value.trim();
+            await saveState();
+            showToast("পাসওয়ার্ড ও পিন আপডেট হয়েছে!", "success");
+        });
+
+        $("formMainAddVolunteer").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            appState.volunteers.push({
+                id: "VOL-" + Math.floor(100 + Math.random() * 900),
+                name: $("mainVolName").value.trim(),
+                role: $("mainVolRole").value.trim(),
+                group: $("mainVolGroup").value,
+                phone: $("mainVolPhone").value.trim(),
+                pin: $("mainVolPin").value.trim(),
+                address: $("mainVolAddress").value.trim(),
+                status: "approved"
+            });
+            e.target.reset();
+            await saveState();
+            showToast("নতুন স্বেচ্ছাসেবী যুক্ত হয়েছে!", "success");
+        });
+
+        $("formSecLogin").addEventListener("submit", (e) => {
+            e.preventDefault();
+            if ($("secLoginPassInput").value === appState.auth.gsPassword) {
+                secAuthenticated = true;
+                sessionStorage.setItem("bdf_sec_auth", "1");
+                handleRouting();
+                showToast("স্বাগতম, সাধারণ সম্পাদক!", "success");
+            } else {
+                showToast("ভুল পাসওয়ার্ড!", "error");
+            }
+        });
+
+        $("formSecAddDonor").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const reqId = $("secNewDonorReqId").value.trim().toUpperCase();
+            const pt = appState.patients.find(p => p.id === reqId);
+            const donDate = $("secNewDonorDate").value;
+            const connectorName = `সাধারণ সম্পাদক (${appState.signatures.gsName || "Admin"})`;
+            const linkedObj = pt ? {
+                reqId: pt.id,
+                patientName: pt.patientName,
+                hospital: pt.hospital,
+                phone: pt.phone,
+                date: donDate,
+                connectedByVolName: connectorName,
+                connectedByVolId: "GS-ADMIN"
+            } : null;
+
+            const newDonor = {
+                id: "DNR-" + Math.floor(100 + Math.random() * 900),
+                name: $("secNewDonorName").value.trim(),
+                group: $("secNewDonorGroup").value,
+                phone: $("secNewDonorPhone").value.trim(),
+                address: $("secNewDonorAddress").value.trim(),
+                lastDonationDate: donDate,
+                linkedPatient: linkedObj,
+                donationHistory: linkedObj ? [linkedObj] : [],
+                lastEditedBy: "",
+                lastEditedAt: ""
+            };
+            appState.donors.push(newDonor);
+            if (pt) {
+                if (!Array.isArray(pt.connectedDonors)) pt.connectedDonors = [];
+                pt.connectedDonors.push({
+                    donorId: newDonor.id,
+                    donorName: newDonor.name,
+                    date: donDate,
+                    connectedByVolName: connectorName,
+                    connectedByVolId: "GS-ADMIN"
+                });
+                const total = Math.max(1, Number(pt.bags) || 1);
+                pt.bagsFulfilled = Math.min(total, (Number(pt.bagsFulfilled) || 0) + 1);
+                pt.status = pt.bagsFulfilled >= total ? "completed" : "pending";
+                pt.donorId = newDonor.id;
+                pt.donorName = newDonor.name;
+            }
+            e.target.reset();
+            await saveState();
+            showToast("ডোনার যুক্ত হয়েছে!", "success");
+        });
+
+        $("formSecSignatures").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            appState.signatures.gsName = $("secGsNameInput").value.trim();
+            appState.signatures.gsTitle = $("secGsTitleInput").value.trim();
+            appState.signatures.presidentName = $("secPresidentNameInput").value.trim();
+            appState.signatures.presidentTitle = $("secPresidentTitleInput").value.trim();
+            const gsFile = $("secGsSigFile").files[0];
+            const prFile = $("secPresidentSigFile").files[0];
+            if (gsFile) appState.signatures.gsSig = await readImageAsBase64(gsFile);
+            if (prFile) appState.signatures.presidentSig = await readImageAsBase64(prFile);
+            await saveState();
+            showToast("স্বাক্ষর ও তথ্য সংরক্ষিত হয়েছে!", "success");
+        });
+
+        $("formSecNotice").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            appState.notice = $("secNoticeText").value.trim();
+            await saveState();
+            showToast("নোটিশ প্রকাশিত হয়েছে!", "success");
+        });
+
+        $("formSecChangePass").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if ($("secOldPass").value !== appState.auth.gsPassword) {
+                return showToast("বর্তমান পাসওয়ার্ড মিলছে না!", "error");
+            }
+            appState.auth.gsPassword = $("secNewPass").value.trim();
+            e.target.reset();
+            await saveState();
+            showToast("পাসওয়ার্ড পরিবর্তন হয়েছে!", "success");
+        });
+
+        $("formVolLogin").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const phone = $("volLoginPhone").value.trim();
+            const pin = $("volLoginPin").value.trim();
+            const vol = appState.volunteers.find(v => v.phone === phone && v.pin === pin);
+            if (!vol) return showToast("মোবাইল নম্বর বা পিন ভুল!", "error");
+            if (vol.status !== "approved") {
+                openModal("অনুমোদন অপেক্ষমান", `
+                    <div style="text-align:center;padding:10px 4px;">
+                        <div style="font-size:17px;font-weight:700;color:var(--primary);margin-bottom:8px;">আপনাকে এখনো অনুমোদন দেওয়া হয় নাই</div>
+                        <p style="font-size:14px;color:var(--text-muted);">সাধারণ সম্পাদক আপনার আবেদনটি অনুমোদন দেওয়ার পর আপনি লগইন করতে পারবেন। অনুগ্রহ করে অপেক্ষা করুন।</p>
+                    </div>
+                `);
+                return;
+            }
+            currentVolunteer = vol;
+            sessionStorage.setItem("bdf_vol_user", JSON.stringify(vol));
+            handleRouting();
+            renderAll();
+            showToast("লগইন সফল হয়েছে!", "success");
+        });
+
+        $("formVolRegister").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const phone = $("volRegPhone").value.trim();
+            const existingVol = appState.volunteers.find(v => v.phone === phone);
+
+            if (existingVol) {
+                if (existingVol.status === "pending") {
+                    openModal("রেজিস্ট্রেশন সতর্কবার্তা", `
+                        <div style="text-align:center;padding:12px 6px;">
+                            <div style="display:inline-block;padding:8px 14px;border-radius:999px;background:var(--warning-soft);color:var(--warning);font-weight:700;font-size:13px;margin-bottom:10px;">
+                                আবেদন প্রক্রিয়াধীন রয়েছে
+                            </div>
+                            <h4 style="font-size:18px;font-weight:800;color:var(--primary);margin-bottom:8px;">
+                                আপনাকে এখনো অনুমোদন দেওয়া হয় নাই
+                            </h4>
+                            <p style="font-size:14px;color:var(--text-muted);line-height:1.6;">
+                                আপনি ইতিমধ্যে <strong>${phone}</strong> নম্বর দিয়ে একবার রেজিস্ট্রেশন করেছেন। সাধারণ সম্পাদক এখনো আপনার আবেদনটি অনুমোদন দেননি। অনুমোদন দেওয়ার পর লগইন করতে পারবেন।
+                            </p>
+                        </div>
+                    `);
+                    return;
+                } else {
+                    openModal("ইতিমধ্যে নিবন্ধিত ও অনুমোদিত", `
+                        <div style="text-align:center;padding:12px 6px;">
+                            <h4 style="font-size:17px;font-weight:700;color:var(--success);margin-bottom:8px;">
+                                আপনার অ্যাকাউন্ট ইতিমধ্যে অনুমোদিত রয়েছে!
+                            </h4>
+                            <p style="font-size:14px;color:var(--text-muted);">
+                                <strong>${phone}</strong> নম্বরটি ইতিমধ্যে নিবন্ধিত এবং সাধারণ সম্পাদক কর্তৃক অনুমোদিত। বাম পাশের লগইন ফর্ম থেকে মোবাইল নম্বর ও পিন দিয়ে প্রবেশ করুন।
+                            </p>
+                        </div>
+                    `);
+                    showToast("আপনি ইতিমধ্যে নিবন্ধিত ও অনুমোদিত! লগইন করুন।", "info");
+                    return;
+                }
+            }
+
+            appState.volunteers.push({
+                id: "VOL-" + Math.floor(100 + Math.random() * 900),
+                name: $("volRegName").value.trim(),
+                role: $("volRegRole").value.trim(),
+                group: $("volRegGroup").value,
+                phone: phone,
+                pin: $("volRegPin").value.trim(),
+                address: $("volRegAddress").value.trim(),
+                status: "pending"
+            });
+            e.target.reset();
+            await saveState();
+            showToast("আবেদন জমা হয়েছে! সাধারণ সম্পাদক অনুমোদন দিলে লগইন করতে পারবেন।", "success");
+        });
+
+        $("formVolPatientReq").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const reqId = "REQ-" + (1001 + appState.patients.length);
+            const totalBags = Math.max(1, Number($("reqBags").value) || 1);
+            appState.patients.unshift({
+                id: reqId,
+                patientName: $("reqPatientName").value.trim(),
+                group: $("reqBloodGroup").value,
+                bags: totalBags,
+                bagsFulfilled: 0,
+                phone: $("reqPhone").value.trim(),
+                hospital: $("reqHospital").value.trim(),
+                note: $("reqNote").value.trim(),
+                status: "pending",
+                donorId: "",
+                donorName: "",
+                connectedDonors: [],
+                addedByVolId: currentVolunteer ? currentVolunteer.id : "",
+                addedByVolName: currentVolunteer ? currentVolunteer.name : "সিস্টেম",
+                lastEditedBy: "",
+                lastEditedAt: ""
+            });
+            e.target.reset();
+            await saveState();
+            showToast(`আবেদন তৈরি হয়েছে! আইডি: ${reqId}`, "success");
+        });
+
+        $("connDonorPhone").addEventListener("input", () => {
+            const phone = $("connDonorPhone").value.trim();
+            const found = appState.donors.find(d => d.phone === phone);
+            if (found) {
+                $("connDonorName").value = found.name;
+                $("connDonorGroup").value = found.group;
+                $("connDonorAddress").value = found.address;
+                $("connAutoMatchHint").textContent = "✓ পূর্বে নিবন্ধিত ডোনার পাওয়া গেছে!";
+            } else {
+                $("connAutoMatchHint").textContent = "";
+            }
+        });
+
+        $("formVolConnectDonor").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const phone = $("connDonorPhone").value.trim();
+            const name = $("connDonorName").value.trim();
+            const group = $("connDonorGroup").value;
+            const address = $("connDonorAddress").value.trim();
+            const reqId = $("connPatientReqId").value.trim().toUpperCase();
+            const date = $("connDonationDate").value;
+
+            const pt = appState.patients.find(p => p.id === reqId);
+            if (!pt) return showToast("সঠিক রুগীর আবেদন আইডি দিন!", "error");
+
+            const connectorVolName = currentVolunteer ? currentVolunteer.name : "স্বেচ্ছাসেবী";
+            const connectorVolId = currentVolunteer ? currentVolunteer.id : "";
+
+            const linkedRecord = {
+                reqId: pt.id,
+                patientName: pt.patientName,
+                hospital: pt.hospital,
+                phone: pt.phone,
+                date: date,
+                connectedByVolName: connectorVolName,
+                connectedByVolId: connectorVolId
+            };
+
+            let donor = appState.donors.find(d => d.phone === phone);
+            if (!donor) {
+                donor = {
+                    id: "DNR-" + Math.floor(100 + Math.random() * 900),
+                    name, group, phone, address,
+                    lastDonationDate: date,
+                    linkedPatient: linkedRecord,
+                    donationHistory: [linkedRecord],
+                    lastEditedBy: "",
+                    lastEditedAt: ""
+                };
+                appState.donors.push(donor);
+            } else {
+                donor.name = name;
+                donor.group = group;
+                donor.address = address;
+                donor.lastDonationDate = date;
+                donor.linkedPatient = linkedRecord;
+                if (!Array.isArray(donor.donationHistory)) donor.donationHistory = [];
+                const existingHistIdx = donor.donationHistory.findIndex(h => h.reqId === pt.id);
+                if (existingHistIdx >= 0) {
+                    donor.donationHistory[existingHistIdx] = linkedRecord;
+                } else {
+                    donor.donationHistory.push(linkedRecord);
+                }
+            }
+
+            if (!Array.isArray(pt.connectedDonors)) pt.connectedDonors = [];
+            pt.connectedDonors.push({
+                donorId: donor.id,
+                donorName: donor.name,
+                date: date,
+                connectedByVolName: connectorVolName,
+                connectedByVolId: connectorVolId
+            });
+
+            const totalBags = Math.max(1, Number(pt.bags) || 1);
+            pt.bagsFulfilled = Math.min(totalBags, (Number(pt.bagsFulfilled) || 0) + 1);
+            pt.status = pt.bagsFulfilled >= totalBags ? "completed" : "pending";
+            pt.donorId = donor.id;
+            pt.donorName = donor.name;
+
+            e.target.reset();
+            $("connAutoMatchHint").textContent = "";
+            await saveState();
+            showToast(`রক্ত সংগ্রহ আপডেট হয়েছে! রুগী পেলো ${pt.bagsFulfilled}/${totalBags} ব্যাগ।`, "success");
+        });
+
+        $("formVolAddDonor").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            appState.donors.push({
+                id: "DNR-" + Math.floor(100 + Math.random() * 900),
+                name: $("volNewDonorName").value.trim(),
+                group: $("volNewDonorGroup").value,
+                phone: $("volNewDonorPhone").value.trim(),
+                address: $("volNewDonorAddress").value.trim(),
+                lastDonationDate: $("volNewDonorDate").value,
+                linkedPatient: null,
+                donationHistory: [],
+                lastEditedBy: "",
+                lastEditedAt: ""
+            });
+            e.target.reset();
+            await saveState();
+            showToast("নতুন ডোনার যুক্ত হয়েছে!", "success");
+        });
+
+        $("formVolSelfPass").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!currentVolunteer) return;
+            const v = appState.volunteers.find(x => x.id === currentVolunteer.id);
+            if (v) {
+                v.pin = $("volSelfNewPin").value.trim();
+                currentVolunteer = v;
+                sessionStorage.setItem("bdf_vol_user", JSON.stringify(v));
+                e.target.reset();
+                await saveState();
+                showToast("আপনার পিন আপডেট হয়েছে!", "success");
+            }
+        });
+
+        $("formSetLogin").addEventListener("submit", (e) => {
+            e.preventDefault();
+            if ($("setLoginPinInput").value === appState.auth.settingsPin) {
+                setAuthenticated = true;
+                sessionStorage.setItem("bdf_set_auth", "1");
+                handleRouting();
+            } else {
+                showToast("ভুল সেটিংস পিন!", "error");
+            }
+        });
+
+        $("secCertDonorSelect").addEventListener("change", renderCertificate);
+        $("volDonorGroupFilter").addEventListener("change", renderAll);
+        window.addEventListener("hashchange", handleRouting);
+
+        // Initialize App
+        handleRouting();
+        initFirebase();
+    </script>
+</body>
+</html>
