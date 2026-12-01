@@ -1439,7 +1439,7 @@
                 try {
                     setSyncPill("syncing", "সেভ হচ্ছে...");
                     await set(dbRef, appState);
-                    setSyncPill("", "Firebase লাইভ যুক্ত");
+                    setSyncPill("", "Live");
                 } catch (err) {
                     console.error("Firebase write error:", err);
                     setSyncPill("offline", "অফলাইন মোড (Firebase Rules/Key দেখুন)");
@@ -1457,7 +1457,7 @@
 
                 onValue(dbRef, (snapshot) => {
                     isFirebaseReady = true;
-                    setSyncPill("", "Firebase লাইভ যুক্ত");
+                    setSyncPill("", "Live");
                     const val = snapshot.val();
                     if (val) {
                         appState = {
@@ -1479,11 +1479,11 @@
                 }, (error) => {
                     console.error("Firebase connection error:", error);
                     isFirebaseReady = false;
-                    setSyncPill("offline", "লোকাল মোড (Firebase সংযোগ ত্রুটি)");
+                    setSyncPill("offline", "লোকাল মোড (সংযোগ ত্রুটি)");
                 });
             } catch (err) {
                 console.error("Firebase init failed:", err);
-                setSyncPill("offline", "লোকাল মোড চালু");
+                setSyncPill("offline", "Offline");
             }
         }
 
@@ -1541,7 +1541,7 @@
 
             // Helpline Badge
             if (appState.brand.helpline && appState.brand.helpline.trim()) {
-                $("headerHelplineBadge").textContent = "হেল্পলাইন: " + appState.brand.helpline.trim();
+                $("headerHelplineBadge").textContent = "HelpLine: " + appState.brand.helpline.trim();
                 $("headerHelplineBadge").classList.remove("hidden");
             } else {
                 $("headerHelplineBadge").classList.add("hidden");
