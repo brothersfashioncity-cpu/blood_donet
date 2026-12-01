@@ -386,7 +386,7 @@
                 </div>
                 <div class="grid-3">
                     <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;display:flex;flex-direction:column;gap:8px;">
-                        <strong style="color:var(--primary-dark);font-size:15px;">১. সাধারণ সম্পাদক প্যানেল</strong>
+                        <strong style="color:var(--primary-dark);font-size:15px;">১. সাধারণ সম্পাদক</strong>
                         <span style="font-size:12.5px;color:var(--text-muted);">ডোনার/স্বেচ্ছাসেবী অনুমোদন, স্বাক্ষর আপলোড, নোটিশ ও A4 সার্টিফিকেট।</span>
                         <div style="display:flex;gap:8px;margin-top:auto;">
                             <button type="button" class="btn btn-outline btn-xs" data-action="copy-link" data-hash="#secretary">লিংক কপি করুন</button>
@@ -394,7 +394,7 @@
                         </div>
                     </div>
                     <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;display:flex;flex-direction:column;gap:8px;">
-                        <strong style="color:var(--success);font-size:15px;">২. স্বেচ্ছাসেবী প্যানেল</strong>
+                        <strong style="color:var(--success);font-size:15px;">২. স্বেচ্ছাসেবী</strong>
                         <span style="font-size:12.5px;color:var(--text-muted);">নিবন্ধন, রুগীর রক্তের আবেদন, নতুন ডোনার যোগ ও রুগীর আইডিতে ডোনার যুক্ত।</span>
                         <div style="display:flex;gap:8px;margin-top:auto;">
                             <button type="button" class="btn btn-outline btn-xs" data-action="copy-link" data-hash="#volunteer">লিংক কপি করুন</button>
@@ -580,8 +580,8 @@
         ========================================================= -->
         <div id="routeSecretaryView" class="hidden">
             <div id="secAuthBox" class="auth-box">
-                <h2 style="font-size:20px;font-weight:700;margin-bottom:6px;color:var(--primary-dark);">সাধারণ সম্পাদক প্যানেল লগইন</h2>
-                <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:16px;">সকল কার্যক্রম পরিচালনা, অনুমোদন ও সার্টিফিকেট প্রদানের জন্য পাসওয়ার্ড দিন। (ডিফল্ট: <strong>admin123</strong>)</p>
+                <h2 style="font-size:20px;font-weight:700;margin-bottom:6px;color:var(--primary-dark);">সাধারণ সম্পাদক লগইন</h2>
+                <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:16px;">সকল কার্যক্রম পরিচালনা, অনুমোদন ও সার্টিফিকেট প্রদানের জন্য পাসওয়ার্ড দিন। (যেমন: <strong>admin123</strong>)</p>
                 <form id="formSecLogin" style="display:flex;flex-direction:column;gap:12px;">
                     <div class="field">
                         <label>সাধারণ সম্পাদক পাসওয়ার্ড *</label>
@@ -609,7 +609,7 @@
                     <div class="stat-card">
                         <span class="stat-label" id="secCardLbl2">মোট স্বেচ্ছাসেবী</span>
                         <span class="stat-value" style="color:var(--info);" id="secStatVols">0</span>
-                        <span class="stat-sub" id="secStatVolsSub">অনুমোদিত: ০ | পেন্ডিং: ০</span>
+                        <span class="stat-sub" id="secStatVolsSub">অনুমোদিত: ০ | অপেক্ষমান: ০</span>
                     </div>
                     <div class="stat-card">
                         <span class="stat-label" id="secCardLbl3">মোট রুগীর আবেদন</span>
@@ -627,7 +627,7 @@
                     <button type="button" class="tab-btn active" data-action="switch-sec-tab" data-tab="secTabOverview">ড্যাশবোর্ড ও রুগীর আবেদন</button>
                     <button type="button" class="tab-btn" data-action="switch-sec-tab" data-tab="secTabVolunteers">স্বেচ্ছাসেবী অনুমোদন ও সংশোধন</button>
                     <button type="button" class="tab-btn" data-action="switch-sec-tab" data-tab="secTabDonors">ডোনার তালিকা ও ৯০ দিন রিমাইন্ডার</button>
-                    <button type="button" class="tab-btn" data-action="switch-sec-tab" data-tab="secTabCertificate">A4 সার্টিফিকেট</button>
+                    <button type="button" class="tab-btn" data-action="switch-sec-tab" data-tab="secTabCertificate">সার্টিফিকেট</button>
                     <button type="button" class="tab-btn" data-action="switch-sec-tab" data-tab="secTabSignatures">স্বাক্ষর, নোটিশ ও পাসওয়ার্ড</button>
                 </div>
 
@@ -716,7 +716,7 @@
                                 <input type="date" id="secNewDonorDate" class="input">
                             </div>
                             <div class="field">
-                                <label>রুগীর আবেদন আইডি (যদি থাকে, যেমন: REQ-1001)</label>
+                                <label>রুগীর আবেদন আইডি (যদি থাকে)</label>
                                 <input type="text" id="secNewDonorReqId" class="input" placeholder="REQ-1001">
                             </div>
                             <div style="grid-column: 1 / -1;">
@@ -754,10 +754,10 @@
                     <div class="card">
                         <div class="section-head">
                             <div>
-                                <h2 class="section-title">A4 সম্মাননা সার্টিফিকেট প্রিভিউ ও প্রিন্ট</h2>
-                                <p class="section-desc">সাধারণ সম্পাদক ও সভাপতির স্বাক্ষর, প্রোফাইল লোগো এবং রুগীর নামসহ প্রিমিয়াম A4 সার্টিফিকেট</p>
+                                <h2 class="section-title">সম্মাননা সার্টিফিকেট প্রিভিউ ও প্রিন্ট</h2>
+                                <p class="section-desc">সাধারণ সম্পাদক ও সভাপতির স্বাক্ষর, প্রোফাইল লোগো এবং রুগীর নামসহ সার্টিফিকেট</p>
                             </div>
-                            <button type="button" class="btn btn-primary" data-action="print-certificate">A4 সার্টিফিকেট প্রিন্ট / PDF সংরক্ষণ</button>
+                            <button type="button" class="btn btn-primary" data-action="print-certificate">সার্টিফিকেট প্রিন্ট / PDF সংরক্ষণ</button>
                         </div>
                         <div class="field" style="max-width:440px;margin-bottom:14px;">
                             <label>ডোনার নির্বাচন করুন</label>
@@ -798,7 +798,7 @@
                                         <div class="cert-content-layer">
                                             <div>
                                                 <div style="display:flex;justify-content:space-between;font-size:9.5pt;color:#78350f;font-weight:600;margin-bottom:2mm;">
-                                                    <span id="certSerialNo">সনদ নং: BDF-1001</span>
+                                                    <span id="certSerialNo">সনদ নং: CMBF-1001</span>
                                                     <span id="certIssueDateTop">ইস্যুর তারিখ: —</span>
                                                 </div>
 
@@ -851,7 +851,7 @@
 
                                                 <div style="display:flex;flex-direction:column;align-items:center;">
                                                     <div id="certCenterSealBox" class="cert-center-seal"></div>
-                                                    <span style="font-size:8pt;color:#92400e;font-weight:700;margin-top:1.5mm;letter-spacing:0.4px;">অফিসিয়াল প্রোফাইল সীল</span>
+                                                    <span style="font-size:8pt;color:#92400e;font-weight:700;margin-top:1.5mm;letter-spacing:0.4px;">প্রোফাইল সীল</span>
                                                 </div>
 
                                                 <div class="cert-sig-col">
@@ -875,7 +875,7 @@
                     <div class="grid-2">
                         <div class="card">
                             <h3 class="section-title" style="margin-bottom:6px;">সাধারণ সম্পাদক ও সভাপতির স্বাক্ষর (PNG/JPG)</h3>
-                            <p class="section-desc" style="margin-bottom:14px;">স্বাক্ষরের ছবি আপলোড করলে তা সরাসরি A4 সার্টিফিকেটে যুক্ত হবে।</p>
+                            <p class="section-desc" style="margin-bottom:14px;">স্বাক্ষরের ছবি আপলোড করলে তা সরাসরি সার্টিফিকেটে যুক্ত হবে।</p>
                             <form id="formSecSignatures" style="display:flex;flex-direction:column;gap:14px;">
                                 <div style="padding:12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-subtle);display:flex;flex-direction:column;gap:10px;">
                                     <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -969,7 +969,7 @@
             <div id="volAuthGrid" class="grid-2" style="max-width:940px;margin:16px auto;">
                 <div class="card">
                     <h2 class="section-title" style="margin-bottom:6px;color:var(--success);">স্বেচ্ছাসেবী লগইন</h2>
-                    <p class="section-desc" style="margin-bottom:14px;">অনুমোদিত মোবাইল নম্বর ও পিন দিয়ে প্রবেশ করুন। (ডেমো আইডি: <strong>01711223344</strong>, পিন: <strong>1234</strong>)</p>
+                    <p class="section-desc" style="margin-bottom:14px;">অনুমোদিত মোবাইল নম্বর ও পিন দিয়ে প্রবেশ করুন। (যেমন: <strong>01711223344</strong>, পিন: <strong>1234</strong>)</p>
                     <form id="formVolLogin" style="display:flex;flex-direction:column;gap:12px;">
                         <div class="field">
                             <label>মোবাইল নম্বর *</label>
@@ -1303,7 +1303,7 @@
 
     <!-- Footer -->
     <footer class="app-footer">
-        <div><span id="footerOrgName">ব্লাড ডোনেট ফাউন্ডেশন</span> — মানবতার সেবায় স্বেচ্ছায় রক্তদান ব্যবস্থাপনা সিস্টেম</div>
+        <div><span id="footerOrgName">ব্লাড ডোনেট ফাউন্ডেশন</span> — মানবতার সেবায় স্বেচ্ছায় রক্তদান</div>
         <div>Developed by: <a href="https://bfcbd.shop" target="_blank" rel="noopener noreferrer">Brothers Fashion City</a></div>
     </footer>
 
@@ -1513,12 +1513,12 @@
 
             if (hash === "#secretary") {
                 $("routeSecretaryView").classList.remove("hidden");
-                $("headerRouteBadge").textContent = "সাধারণ সম্পাদক প্যানেল";
+                $("headerRouteBadge").textContent = "সাধারণ সম্পাদক";
                 $("secAuthBox").classList.toggle("hidden", secAuthenticated);
                 $("secWorkspace").classList.toggle("hidden", !secAuthenticated);
             } else if (hash === "#volunteer") {
                 $("routeVolunteerView").classList.remove("hidden");
-                $("headerRouteBadge").textContent = "স্বেচ্ছাসেবী প্যানেল";
+                $("headerRouteBadge").textContent = "স্বেচ্ছাসেবী";
                 $("volAuthGrid").classList.toggle("hidden", !!currentVolunteer);
                 $("volWorkspace").classList.toggle("hidden", !currentVolunteer);
             } else if (hash === "#settings") {
